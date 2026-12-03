@@ -11,13 +11,22 @@ const LOCAL_ONLY_API = ['login', 'search', 'apply', 'confirm', 'status', 'stop']
 const SESSION_COOKIE = '__Host-studio_session';
 const OAUTH_COOKIE = '__Host-oauth_transaction';
 
+function isPreviewAuthBypassEnabled(mode) {
+  return mode === 'cloud' &&
+    process.env.VERCEL === '1' &&
+    process.env.VERCEL_ENV === 'preview' &&
+    process.env.PREVIEW_AUTH_BYPASS === '1' &&
+    !!process.env.VERCEL_URL;
+}
+
 const safe = (mode, fn) => (req, res) => Promise.resolve(fn(req, res)).catch(e => {
   console.error('API error:', e.message);
   res.status(500).json({ error: mode === 'local' ? e.message : 'Internal server error' });
 });
 
 function appOrigin(mode) {
-  const value = process.env.APP_ORIGIN || (mode === 'local' ? `http://localhost:${process.env.PORT || 3000}` : '');
+  const previewOrigin = isPreviewAuthBypassEnabled(mode) ? `https://${process.env.VERCEL_URL}` : '';
+  const value = previewOrigin || process.env.APP_ORIGIN || (mode === 'local' ? `http://localhost:${process.env.PORT || 3000}` : '');
   if (!value) throw new Error('APP_ORIGIN is required in cloud mode.');
   const url = new URL(value);
   if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw new Error('APP_ORIGIN must be an origin only.');
@@ -101,7 +110,8 @@ function createApp({ mode, localRoutes } = {}) {
   });
 
   app.use((req, res, next) => {
-    req.session = auth.readSessionCookie(readCookies(req)[SESSION_COOKIE]);
+    req.session = auth.readSessionCookie(readCookies(req)[SESSION_COOKIE]) ||
+      (isPreviewAuthBypassEnabled(mode) ? { preview: true } : null);
     next();
   });
   const requirePageSession = (req, res, next) => req.session

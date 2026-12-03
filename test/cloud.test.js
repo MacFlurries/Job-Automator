@@ -76,6 +76,32 @@ test('cloud pages and APIs require a valid session; local-only routes remain una
   assert.equal(stylesheet.status, 200);
 });
 
+test('Google auth bypass is limited to enabled Vercel previews', async () => {
+  const keys = ['VERCEL', 'VERCEL_ENV', 'VERCEL_URL', 'PREVIEW_AUTH_BYPASS'];
+  const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  try {
+    process.env.VERCEL = '1';
+    process.env.VERCEL_ENV = 'preview';
+    process.env.VERCEL_URL = `127.0.0.1:${server.address().port}`;
+    process.env.PREVIEW_AUTH_BYPASS = '1';
+    const preview = await request('/api/login', {
+      method: 'POST',
+      headers: { origin: `https://${process.env.VERCEL_URL}`, 'x-requested-with': 'XMLHttpRequest' }
+    });
+    assert.equal(preview.status, 404);
+    assert.deepEqual(await preview.json(), { error: 'Hanya tersedia lokal.' });
+
+    process.env.VERCEL_ENV = 'production';
+    const production = await request('/api/login', { method: 'POST' });
+    assert.equal(production.status, 401);
+  } finally {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  }
+});
+
 test('score endpoint validates and scores stateless jobs, and rejects invalid Origin', async () => {
   const cookie = '__Host-studio_session=' + auth.createSessionCookie();
   const headers = {

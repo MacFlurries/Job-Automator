@@ -1,0 +1,6 @@
+.topnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.topnav b{font-size:14px;margin-right:14px}
+.topnav a{padding:7px 14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.topnav a:hover{border-color:var(--accent)}
+.topnav a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media print{.topnav{display:none!important}}

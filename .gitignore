@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+public/cv.html
+public/apply.html
+server/pages/*.html
+*.bak
+*.bak2
+**/_patch.js
+**/fix2.js
+**/_new_search.js

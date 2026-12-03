@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Kendala Student – Assignment Day 7</title>
+<style>
+  :root{--navy:#14294a;--ink:#1d2b44;--mut:#6b7686;--line:#dde2ea;--bg:#eef1f6;
+        --green:#1f7a45;--amber:#d98e04;--red:#c0392b;--orange:#e87a1e;--blue:#1e88e5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;line-height:1.55}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+  .hero{background:var(--navy);color:#fff;border-radius:16px;padding:28px 32px}
+  .hero h1{margin:0 0 6px;font-size:26px}
+  .hero p{margin:0;color:#c3cde0;font-size:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .kpi b{display:block;font-size:30px;color:var(--navy);line-height:1.1}
+  .kpi span{font-size:12.5px;color:var(--mut)}
+  .callout{background:#fff;border-left:5px solid var(--orange);border-radius:12px;padding:18px 24px;margin:18px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .callout h2{margin:0 0 8px;font-size:19px;color:var(--navy)}
+  .callout ul{margin:8px 0 0;padding-left:20px}
+  .callout li{margin:4px 0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0}
+  .card h2{margin:0 0 4px;font-size:18px;color:var(--navy)}
+  .hint{color:var(--mut);font-size:13px;margin:0 0 16px}
+  .row{display:grid;grid-template-columns:250px 1fr 190px;gap:12px;align-items:center;margin:9px 0;font-size:13.5px}
+  .track{background:#e9ecf2;border-radius:8px;height:18px;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:8px}
+  .val{font-weight:700;font-size:13px}
+  .muted{color:var(--mut);font-weight:400}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  td.c,th.c{text-align:center}
+  td.c{font-weight:700}
+  .theme{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+  .th-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .th-head h3{margin:0;font-size:16px;color:var(--navy);flex:1;min-width:220px}
+  .rank{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .count{font-size:13px;font-weight:700;color:var(--navy);background:#e8edf7;border-radius:20px;padding:3px 12px}
+  .meter{height:6px;background:#e9ecf2;border-radius:6px;margin:10px 0 12px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--orange)}
+  .theme p{margin:6px 0;font-size:14px}
+  .theme ul{margin:6px 0 6px;padding-left:20px;font-size:14px}
+  .theme li{margin:3px 0}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px}
+  .tag.d{background:#fff3e0;color:#a65f00}
+  .tag.s{background:#e3f4ea;color:var(--green)}
+  details{margin-top:8px;font-size:13px}
+  summary{cursor:pointer;color:var(--blue);font-weight:600}
+  .grp{margin:6px 0 2px}
+  .grp b{font-size:12.5px;color:var(--mut)}
+  .chip{display:inline-block;background:#eef1f6;border:1px solid var(--line);border-radius:14px;padding:1px 10px;margin:2px 4px 2px 0;font-size:12.5px}
+  ol.rec{padding-left:20px;margin:0}
+  ol.rec li{margin:9px 0;font-size:14px}
+  .note{font-size:12.5px;color:var(--mut)}
+  .note li{margin:4px 0}
+  @media(max-width:760px){.row{grid-template-columns:1fr;gap:4px}}
+  @media print{body{background:#fff}.card,.kpi,.callout,.theme{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Analisis Kendala Student</h1>
+    <p>Assignment Day 7 – Descriptive Statistic · berdasarkan hasil grading 27 pengumpulan</p>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="callout">
+    <h2>Kesimpulan utama</h2>
+    <p style="margin:0">Kendala student ada di tahap <b>menafsirkan dan melaporkan hasil</b>, bukan di tahap teknis menjalankan kode atau membuat data.</p>
+    <ul>
+      <li>Clear Code (95%) dan Data Building (81%) adalah kriteria dengan capaian tertinggi. <b>Insight &amp; Kesimpulan</b> paling rendah (59%).</li>
+      <li><b>Statistik Deskriptif</b> dan <b>Insight &amp; Kesimpulan</b> bersama-sama menyumbang <b>56,5%</b> dari seluruh poin yang hilang.</li>
+      <li>Yang membedakan siswa bernilai tinggi dan rendah adalah analisis dan interpretasi (statistik, hubungan, EV &amp; CI, insight). Skor pembuatan data dan kode relatif merata di semua kelompok.</li>
+      <li><b>14 dari 27 siswa</b> menulis angka atau satuan di narasi yang tidak cocok dengan output notebook mereka sendiri.</li>
+      <li>Salah tafsir statistik (bahasa sebab-akibat, "signifikan" tanpa uji) muncul pada 13 siswa, termasuk <b>5 dari 9 siswa bernilai ≥ 90</b>.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Capaian per kriteria</h2>
+    <p class="hint">Persentase terhadap skor maksimum (3), diurutkan dari yang terendah. Bobot rubrik dalam kurung.</p>
+    <div id="chartPct"></div>
+  </div>
+
+  <div class="card">
+    <h2>Dari mana poin hilang</h2>
+    <p class="hint">Porsi tiap kriteria terhadap total poin yang hilang (rata-rata per siswa, memakai bobot rubrik).</p>
+    <div id="chartLost"></div>
+  </div>
+
+  <div class="card">
+    <h2>Perbandingan antar kelompok nilai</h2>
+    <p class="hint">Capaian per kriteria (% dari skor maksimum). Semakin hijau semakin baik. Kelompok: A ≥ 90, B 70–89, C &lt; 70.</p>
+    <div id="heat"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sebaran nilai</h2>
+    <p class="hint">Jumlah siswa per rentang nilai (Total Skor rubrik).</p>
+    <div id="dist"></div>
+  </div>
+
+  <div class="card">
+    <h2>Kendala yang ditemukan</h2>
+    <p class="hint">Diurutkan dari yang paling banyak. Satu siswa bisa masuk lebih dari satu kendala, jadi jumlahnya tidak dijumlahkan. Klik "Lihat nama siswa" untuk daftar tindak lanjut.</p>
+    <div id="themes"></div>
+  </div>
+
+  <div class="card">
+    <h2>Siswa yang perlu perhatian lebih (nilai &lt; 70)</h2>
+    <p class="hint">Kriteria yang ditampilkan adalah yang skornya 0 atau 1 dari 3.</p>
+    <div id="attention"></div>
+  </div>
+
+  <div class="card">
+    <h2>Rekomendasi tindak lanjut</h2>
+    <ol class="rec">
+      <li><b>Sinkronkan narasi dengan output.</b> Wajibkan angka di penjelasan diambil dari kode (f-string atau tabel ringkasan), pakai seed, tulis definisi satuan variabel di awal notebook, dan jalankan "Run all" sebelum submit. Ini kendala dengan jumlah terbanyak dan paling mudah diperbaiki.</li>
+      <li><b>Mini-lesson bahasa interpretasi.</b> Beri daftar kalimat yang tepat dan yang perlu dihindari, misalnya "berhubungan" bukan "berpengaruh", "ada perbedaan rata-rata pada dataset ini" bukan "signifikan" tanpa uji, dan jangan menyimpulkan normalitas atau outlier hanya dari mean dan median.</li>
+      <li><b>Template Insight &amp; Kesimpulan.</b> Empat bagian wajib: temuan utama beserta angka, perbandingan antar kelompok, batasan data dummy, dan rekomendasi. Tambahkan pola tiga kalimat untuk tiap output: apa angkanya, artinya, batasannya.</li>
+      <li><b>Checklist pembuatan data.</b> Sediakan contoh pemetaan tetap (lokasi → tipe, status → rentang tahun lahir), bagian wajib "Aturan pembuatan data", dan kewajiban melampirkan CSV atau Excel sumber.</li>
+      <li><b>Contoh EV &amp; CI dari dataset sendiri.</b> Jelaskan langkah standard error → t kritis → margin of error, plus cara membaca CI sebagai perkiraan rata-rata populasi, bukan rentang nilai tiap orang.</li>
+      <li><b>Follow-up individu</b> untuk siswa bernilai &lt; 60, tawarkan kesempatan submit ulang, dan tambahkan checkpoint bertahap (data → statistik → insight) serta pengingat bagian Refleksi.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Catatan metode dan batasan</h2>
+    <ul class="note">
+      <li>Data: satu tugas (Assignment Day 7), 27 pengumpulan. Skor dan bobot kriteria diambil dari kolom modal rubrik, dan nilai total memakai Total Skor (modal).</li>
+      <li>Kategori kendala dikodekan manual dari kolom feedback reviewer. Jumlah siswa per kendala adalah penghitungan dari teks feedback, bukan hasil uji statistik.</li>
+      <li>Bagian "Dugaan penyebab" adalah interpretasi dan perlu dikonfirmasi lewat wawancara atau survei singkat ke siswa.</li>
+      <li>Nilai di kolom Grade (tabel) untuk dua siswa (Putri 28, Faizal 72) lebih rendah dari Total Skor rubrik (70 dan 90). Keduanya mengumpulkan setelah deadline, jadi kemungkinan ada potongan keterlambatan, tetapi aturan potongannya tidak ada di data.</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA =====================
+const W  = [30,15,15,15,5,15,5];
+const KR = ['Statistik Deskriptif','Analisis Hubungan','Expected Value & CI','Data Building','Clear Code','Insight & Kesimpulan','Reflection Question'];
+const SH = ['Statistik','Hubungan','EV & CI','Data','Kode','Insight','Refleksi'];
+
+// [nama, [skor 0-3 untuk 7 kriteria sesuai urutan KR], total skor rubrik]
+const S = [
+ ['Putri Gabriella Angel Natalia Satya',[2,3,3,2,3,0,3],70],
+ ['Muhamad Faizal',[3,3,3,2,3,2,3],90],
+ ['Satria Adi Wiranata',[2,3,0,3,3,2,3],70],
+ ['Wildan Noor',[2,3,2,2,2,2,3],73.33],
+ ['Feivel Riodan Angrillo',[2,2,1,2,3,1,2],58.33],
+ ['Rattila Arinal Haque',[3,3,2,3,3,3,3],95],
+ ['Hilmy Dzulfiqar Rusdie',[3,3,3,3,3,2,3],95],
+ ['Gardasvara Mistortoify',[3,3,3,3,3,3,3],100],
+ ['Layla Nurdiva Syauqina',[2,2,2,3,3,2,3],75],
+ ['Anggun Pratiwi',[0,0,0,3,3,0,2],23.33],
+ ['Frans Mikael Sinaga',[2,3,3,3,3,3,3],90],
+ ["Ilham dyki Mu'ahfi",[2,3,3,3,3,2,3],85],
+ ['Muhammad Dikaisa',[2,2,2,2,3,2,3],70],
+ ['Nyimas Nada Zahara Indrakusuma',[2,2,2,2,3,3,3],75],
+ ['Agustinus Langowuyo',[2,2,2,1,2,1,0],53.33],
+ ['Muhammad jundy andymurti',[1,1,1,2,1,1,2],40],
+ ['Calvin Budijanto',[2,3,3,2,3,2,3],80],
+ ['AKE TUPESLA',[2,2,2,2,3,2,3],70],
+ ['Leonardho R Sitanggang',[3,3,3,2,3,3,3],95],
+ ['Anggoro Restu Fauzi',[2,3,3,3,3,3,0],85],
+ ['ACHMAD AMMA UTAMAWAN',[3,3,3,2,3,2,3],90],
+ ['Josua Asido Prima Silalahi',[0,0,0,3,3,0,0],20],
+ ['nadiva',[3,3,3,3,3,2,3],95],
+ ['Muhammad Ridwan Cahyadi',[3,3,3,3,3,2,3],95],
+ ['Ahmad Diva Sihombing',[2,2,2,2,3,0,3],60],
+ ['Alfian Febriansyah',[2,2,1,2,3,2,3],65],
+ ['iqbal fathoni',[2,2,2,3,3,1,0],65]
+];
+// nama pendek, urutan sama dengan S
+const SN = ['Putri','Faizal','Satria','Wildan','Feivel','Rattila','Hilmy','Gardasvara','Layla','Anggun','Frans','Ilham','Dikaisa','Nyimas','Agustinus','Jundy','Calvin','Ake','Leonardho','Anggoro','Achmad','Josua','Nadiva','Ridwan','Diva','Alfian','Iqbal'];
+
+// ===================== HELPER =====================
+const N = S.length;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt = (n,d=1) => n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const title = s => s.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const fullName = short => { const i = SN.indexOf(short); return i < 0 ? short : title(S[i][0]); };
+const colorFor = p => p >= 80 ? 'var(--green)' : p >= 65 ? 'var(--amber)' : 'var(--red)';
+
+// ===================== HITUNG =====================
+const avg  = KR.map((_,j) => S.reduce((a,r) => a + r[1][j], 0) / N);
+const pct  = avg.map(a => a/3*100);
+const lost = W.map((w,j) => w*(1 - avg[j]/3));
+const lostTot = lost.reduce((a,b) => a+b, 0);
+const full = KR.map((_,j) => S.filter(r => r[1][j] === 3).length);
+const mean = S.reduce((a,r) => a + r[2], 0) / N;
+const sortedTot = S.map(r => r[2]).sort((a,b) => a-b);
+const median = sortedTot[(N-1)/2];
+const nHigh = S.filter(r => r[2] >= 90).length;
+const nLow  = S.filter(r => r[2] < 70).length;
+const iFull = full[5];
+
+// ===================== KPI =====================
+document.getElementById('kpis').innerHTML = [
+  [N, 'pengumpulan dianalisis'],
+  [fmt(mean,1), 'rata-rata nilai (median ' + fmt(median,0) + ')'],
+  [Math.round(nHigh/N*100) + '%', 'nilai ≥ 90 (' + nHigh + ' siswa)'],
+  [Math.round(nLow/N*100) + '%', 'nilai < 70 (' + nLow + ' siswa)'],
+  [Math.round(iFull/N*100) + '%', 'dapat skor penuh di Insight & Kesimpulan (' + iFull + ' siswa)']
+].map(k => `<div class="kpi"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join('');
+
+// ===================== CHART CAPAIAN =====================
+document.getElementById('chartPct').innerHTML = KR.map((k,j) => ({k,j,p:pct[j]}))
+  .sort((a,b) => a.p - b.p)
+  .map(o => `<div class="row">
+      <div>${esc(o.k)} <span class="muted">(bobot ${W[o.j]})</span></div>
+      <div class="track"><i style="width:${o.p}%;background:${colorFor(o.p)}"></i></div>
+      <div class="val">${Math.round(o.p)}% <span class="muted">· skor penuh ${full[o.j]}/${N}</span></div>
+    </div>`).join('');
+
+// ===================== CHART POIN HILANG =====================
+const lostRows = KR.map((k,j) => ({k,j,share:lost[j]/lostTot*100,pts:lost[j]})).sort((a,b) => b.share - a.share);
+const maxShare = lostRows[0].share;
+document.getElementById('chartLost').innerHTML = lostRows.map(o => `<div class="row">
+      <div>${esc(o.k)} <span class="muted">(bobot ${W[o.j]})</span></div>
+      <div class="track"><i style="width:${o.share/maxShare*100}%;background:var(--navy)"></i></div>
+      <div class="val">${fmt(o.share,1)}% <span class="muted">· ${fmt(o.pts,1)} poin</span></div>
+    </div>`).join('') +
+  `<p class="note" style="margin-top:12px">Total rata-rata poin hilang per siswa: ${fmt(lostTot,1)} dari 100.</p>`;
+
+// ===================== HEATMAP =====================
+const tiers = [
+  ['A (≥ 90)', r => r[2] >= 90],
+  ['B (70–89)', r => r[2] >= 70 && r[2] < 90],
+  ['C (< 70)', r => r[2] < 70]
+];
+const tierRows = tiers.map(t => S.filter(t[1]));
+const cell = p => `<td class="c" style="background:hsl(${p*1.2} 60% 84%)">${Math.round(p)}%</td>`;
+document.getElementById('heat').innerHTML = `<table>
+  <thead><tr><th>Kriteria</th><th class="c">Bobot</th>
+  ${tiers.map((t,i) => `<th class="c">${t[0]}<br><span class="muted" style="text-transform:none;letter-spacing:0">n=${tierRows[i].length}</span></th>`).join('')}
+  <th class="c">Semua<br><span class="muted" style="text-transform:none;letter-spacing:0">n=${N}</span></th></tr></thead>
+  <tbody>${KR.map((k,j) => `<tr><td>${esc(k)}</td><td class="c" style="font-weight:400">${W[j]}</td>
+    ${tierRows.map(rows => cell(rows.reduce((a,r) => a + r[1][j], 0) / rows.length / 3 * 100)).join('')}
+    ${cell(pct[j])}</tr>`).join('')}</tbody></table>
+  <p class="note" style="margin-top:10px">Pembuatan data dan kode relatif merata antar kelompok, sedangkan statistik, hubungan, EV &amp; CI, dan insight turun tajam di kelompok C.</p>`;
+
+// ===================== SEBARAN =====================
+const bands = [
+  ['90–100', s => s >= 90], ['80–89', s => s >= 80 && s < 90], ['70–79', s => s >= 70 && s < 80],
+  ['60–69', s => s >= 60 && s < 70], ['50–59', s => s >= 50 && s < 60], ['< 50', s => s < 50]
+].map(b => ({l:b[0], c:S.filter(r => b[1](r[2])).length}));
+const maxC = Math.max(...bands.map(b => b.c));
+document.getElementById('dist').innerHTML = bands.map(b => `<div class="row" style="grid-template-columns:90px 1fr 120px">
+    <div>${b.l}</div>
+    <div class="track"><i style="width:${b.c/maxC*100}%;background:var(--blue)"></i></div>
+    <div class="val">${b.c} siswa <span class="muted">· ${Math.round(b.c/N*100)}%</span></div>
+  </div>`).join('');
+
+// ===================== KENDALA =====================
+const T = [
+ { t:'Angka dan satuan di narasi tidak cocok dengan output',
+   groups:[
+     ['Angka di narasi berbeda dari output', ['Feivel','Layla','Agustinus','Calvin','Ake','Rattila']],
+     ['Satuan dan konversi keliru', ['Faizal','Satria','Wildan','Ilham','Nyimas','Anggoro','Alfian','Achmad']]
+   ],
+   sum:'Perhitungan di notebook umumnya benar, tetapi penjelasan yang ditulis tidak mengikuti output.',
+   bukti:[
+     'Angka berbeda: rata-rata pengeluaran ditulis Rp1,55 juta padahal output Rp1,410 juta; korelasi ditulis 0,269 padahal output 0,093; EV Rp425.000 berasal dari contoh lain, bukan dari dataset yang dipakai.',
+     'Satuan: jam desimal dibaca sebagai jam:menit (14,34 ≈ 14:20), frekuensi per minggu ditulis per hari, dan durasi total tertukar dengan durasi per sesi (132,35 vs sekitar 29,04 menit).'
+   ],
+   dugaan:'Angka diketik manual setelah notebook dijalankan ulang (data acak berubah, sebagian belum memakai seed), dan definisi satuan variabel tidak ditetapkan sejak awal.',
+   saran:'Ambil angka narasi langsung dari kode (f-string atau tabel ringkasan), pakai seed, tulis definisi satuan di awal notebook, dan wajibkan "Run all" sebelum submit.' },
+
+ { t:'Pembuatan data: relasi antarvariabel dan dokumentasi aturan',
+   groups:[
+     ['Relasi antarvariabel tidak konsisten', ['Feivel','Agustinus','Calvin','Ake','Leonardho','Diva','Jundy']],
+     ['Aturan atau file sumber tidak terdokumentasi', ['Putri','Faizal','Wildan','Dikaisa','Nyimas','Alfian','Achmad']]
+   ],
+   sum:'Separuh kelas kehilangan poin di Data Building meski kriteria ini capaiannya relatif tinggi.',
+   bukti:[
+     'Nama lokasi dan tipe lokasi (atau status dan tahun lahir) dipilih acak terpisah sehingga kombinasinya bisa tidak cocok. Satu kasus berupa bug loop yang menimpa daftar kategori sehingga yang terpilih huruf, bukan nama kategori.',
+     'Aturan pembentukan data, rumus variabel turunan, atau file sumber (CSV/Excel) belum dijelaskan atau dikumpulkan, sehingga proses pembuatan data tidak bisa ditelusuri.'
+   ],
+   dugaan:'Fokus pada membuat data tampak valid tanpa menetapkan aturan pemetaan lebih dulu, dan dokumentasi dianggap opsional.',
+   saran:'Beri contoh pemetaan tetap (lokasi → tipe, status → rentang tahun lahir), bagian wajib "Aturan pembuatan data", dan kewajiban melampirkan file sumber.' },
+
+ { t:'Salah tafsir hasil statistik',
+   groups:[['Siswa', ['Faizal','Satria','Wildan','Feivel','Hilmy','Nyimas','Agustinus','Calvin','Ake','Ilham','Nadiva','Ridwan','Leonardho']]],
+   sum:'Pola ini juga muncul pada 5 dari 9 siswa bernilai ≥ 90 (Faizal, Hilmy, Leonardho, Nadiva, Ridwan), jadi bukan hanya masalah siswa yang lemah.',
+   bukti:[
+     'Bahasa sebab-akibat dari korelasi: "berpengaruh", "memengaruhi", "penggerak utama", atau klaim prediksi yang belum diuji.',
+     'Kata "signifikan" dipakai tanpa uji statistik.',
+     'Mean dan median yang berdekatan dianggap bukti distribusi normal atau tanpa outlier, SD dipakai untuk menyimpulkan bentuk lonceng, dan korelasi mendekati nol dianggap bukti variabel independen.'
+   ],
+   dugaan:'Terbiasa memakai bahasa sehari-hari saat menyimpulkan, dan belum ada kebiasaan memisahkan pola dalam dataset dari klaim sebab-akibat atau inferensial.',
+   saran:'Mini-lesson dengan daftar kalimat yang tepat dan yang perlu dihindari, serta kebiasaan mengecek histogram atau boxplot sebelum bicara outlier dan bentuk distribusi.' },
+
+ { t:'Insight dan kesimpulan kosong atau tidak berdasar',
+   groups:[['Siswa dengan skor 0 atau 1', ['Putri','Anggun','Josua','Diva','Feivel','Agustinus','Jundy','Iqbal']]],
+   sum:'Kriteria dengan capaian terendah (59%), dan hanya 6 siswa yang mendapat skor penuh.',
+   bukti:[
+     'Skor 0: masih berupa template dengan titik-titik (Putri), notebook berhenti setelah grafik (Diva), atau belum ditulis (Anggun, Josua).',
+     'Skor 1: variabel tertukar antara minat digital dan pengeluaran (Feivel), segmentasi dan kesimpulan belum ada (Agustinus), klaim tanpa tabel pendukung (Jundy), hanya daftar angka dan kelompok tertinggi (Iqbal).'
+   ],
+   dugaan:'Bagian ini dikerjakan paling akhir dan tidak ada format baku tentang apa yang harus ditulis.',
+   saran:'Template empat bagian: temuan utama dengan angka, perbandingan antar kelompok, batasan data dummy, dan rekomendasi.' },
+
+ { t:'Hasil statistik sudah dihitung tetapi belum dijelaskan',
+   groups:[['Siswa', ['Putri','Wildan','Dikaisa','Jundy','Diva','Alfian','Iqbal']]],
+   sum:'Tabel, grafik, korelasi, atau EV sudah ada, tetapi artinya belum ditulis atau baru berupa definisi umum.',
+   bukti:[
+     'Arti mean, median, dan sebaran; arah dan kekuatan hubungan tiap pasangan variabel; serta arti EV dan CI (perkiraan rata-rata populasi, bukan rentang nilai tiap orang) belum dibahas.'
+   ],
+   dugaan:'Menganggap output angka sudah cukup sebagai jawaban.',
+   saran:'Pola tiga kalimat untuk tiap output: apa angkanya, apa artinya, apa batasannya.' },
+
+ { t:'EV & CI belum dikerjakan atau tidak lengkap',
+   groups:[['Siswa dengan skor 0 atau 1', ['Satria','Anggun','Josua','Feivel','Alfian','Jundy']]],
+   sum:'Hanya 12 siswa (44%) yang mendapat skor penuh di kriteria ini.',
+   bukti:[
+     'Tiga siswa belum mengerjakan sama sekali. Tiga lainnya hanya sebagian: CI belum dihitung, atau baru dijelaskan sebagai konsep tanpa angka.',
+     'Beberapa siswa sudah menghitung tetapi belum menjelaskan arti CI, atau memberi label output yang salah (misalnya menulis Minat Digital padahal yang dihitung usia).'
+   ],
+   dugaan:'Konsep standard error, t kritis, dan cara membaca CI adalah bagian yang paling abstrak.',
+   saran:'Contoh langkah demi langkah dari dataset sendiri, fungsi CI siap pakai, dan latihan membaca CI lewat pengambilan sampel berulang.' },
+
+ { t:'Tidak menyelesaikan analisis atau kode tidak bisa dijalankan',
+   groups:[['Siswa', ['Anggun','Josua','Jundy','Agustinus']]],
+   sum:'Empat siswa dengan nilai di bawah 55.',
+   bukti:[
+     'Anggun (23,33) dan Josua (20) mendapat skor 3 di Data Building dan Clear Code, tetapi nol di statistik, hubungan, EV & CI, dan insight. Pekerjaan berhenti setelah pembuatan data.',
+     'Jundy (40): kode memakai variabel yang belum dibuat (numeric_cols) sehingga tidak bisa dijalankan dari awal.',
+     'Agustinus (53,33): bug loop menimpa daftar kategori sehingga data yang terbentuk salah.'
+   ],
+   dugaan:'Penyebab belum diketahui dan perlu ditanyakan langsung (waktu, kesulitan dengan pandas atau statistik, atau salah unggah). Josua mengumpulkan sekitar sehari sebelum deadline, jadi mungkin versi yang terkumpul belum final.',
+   saran:'Follow-up individu, tawarkan kesempatan submit ulang, dan tambahkan checkpoint bertahap.' },
+
+ { t:'Refleksi tidak dijawab',
+   groups:[['Siswa', ['Agustinus','Anggoro','Josua','Iqbal']]],
+   sum:'Anggoro (85) dan Iqbal (65) hampir lengkap tetapi kehilangan 5 poin hanya karena bagian ini kosong.',
+   bukti:[
+     'Tiga siswa lain menjawab refleksi tetapi masih umum atau contohnya tertukar (Anggun, Jundy, Feivel, masing-masing skor 2).'
+   ],
+   dugaan:'Bagian terakhir di notebook sehingga terlewat.',
+   saran:'Checklist submit yang memuat semua bagian, termasuk dua pertanyaan refleksi.' },
+
+ { t:'Terlambat mengumpulkan',
+   groups:[['Siswa', ['Putri','Faizal']]],
+   sum:'Putri mengumpulkan sekitar 6,5 hari setelah deadline dan Faizal sekitar 2,5 hari.',
+   bukti:[
+     'Grade di tabel lebih rendah dari Total Skor rubrik: Putri 28 (rubrik 70) dan Faizal 72 (rubrik 90). Kemungkinan ada potongan keterlambatan, tetapi aturannya tidak ada di data.'
+   ],
+   dugaan:'Tidak dapat ditentukan dari data.',
+   saran:'Pastikan aturan keterlambatan dikomunikasikan jelas sejak awal.' }
+];
+
+document.getElementById('themes').innerHTML = T.map((th,i) => {
+  const n = th.groups.reduce((a,g) => a + g[1].length, 0);
+  const p = Math.round(n/N*100);
+  const grp = th.groups.map(g => `<div class="grp">${th.groups.length > 1 ? `<b>${esc(g[0])} (${g[1].length})</b><br>` : ''}${g[1].map(x => `<span class="chip">${esc(fullName(x))}</span>`).join('')}</div>`).join('');
+  return `<article class="theme">
+    <div class="th-head"><span class="rank">${i+1}</span><h3>${esc(th.t)}</h3><span class="count">${n} siswa · ${p}%</span></div>
+    <div class="meter"><i style="width:${p}%"></i></div>
+    <p>${esc(th.sum)}</p>
+    <ul>${th.bukti.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+    <p><span class="tag d">Dugaan penyebab</span>${esc(th.dugaan)}</p>
+    <p><span class="tag s">Saran</span>${esc(th.saran)}</p>
+    <details><summary>Lihat nama siswa</summary>${grp}</details>
+  </article>`;
+}).join('');
+
+// ===================== PERLU PERHATIAN =====================
+const attn = S.map((r,i) => ({i,r})).filter(o => o.r[2] < 70).sort((a,b) => a.r[2] - b.r[2]);
+document.getElementById('attention').innerHTML = `<table>
+  <thead><tr><th>Nama</th><th class="c">Nilai</th><th>Kriteria dengan skor 0 atau 1</th></tr></thead>
+  <tbody>${attn.map(o => `<tr><td>${esc(title(o.r[0]))}</td><td class="c">${fmt(o.r[2],2)}</td>
+    <td>${o.r[1].map((s,j) => s <= 1 ? `${SH[j]} <span class="muted">(${s})</span>` : null).filter(Boolean).join(', ') || '-'}</td></tr>`).join('')}</tbody></table>`;
+</script>
+</body>
+</html>

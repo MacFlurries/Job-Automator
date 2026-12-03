@@ -1,0 +1,139 @@
+const assert = require('node:assert/strict');
+const pathSeparator = require('node:path').sep;
+const { after, before, test } = require('node:test');
+
+process.env.GROQ_API_KEY = '';
+process.env.SESSION_SECRET = 'test-session-secret-with-at-least-32-chars';
+process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
+process.env.ALLOWED_EMAILS = 'priyanzarahmat@gmail.com,vladdifkandr13@gmail.com';
+const app = require('../server/cloud');
+const auth = require('../server/lib/auth');
+const server = app.listen(0, '127.0.0.1');
+let base;
+let origin;
+
+const request = (path, options = {}) => fetch(base + path, {
+  ...options,
+  headers: { 'x-forwarded-proto': 'https', ...(options.headers || {}) }
+});
+
+before(async () => {
+  await new Promise(resolve => server.once('listening', resolve));
+  origin = `https://127.0.0.1:${server.address().port}`;
+  process.env.APP_ORIGIN = origin;
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+});
+
+test('public login starts OAuth with state, nonce, PKCE, and secure transaction cookie', async () => {
+  const response = await request('/login?returnTo=%2Fcv', { redirect: 'manual' });
+  assert.equal(response.status, 302);
+  const redirect = new URL(response.headers.get('location'));
+  assert.equal(redirect.origin, 'https://accounts.google.com');
+  assert.ok(redirect.searchParams.get('state'));
+  assert.ok(redirect.searchParams.get('nonce'));
+  assert.ok(redirect.searchParams.get('code_challenge'));
+  assert.equal(redirect.searchParams.get('code_challenge_method'), 'S256');
+  assert.match(response.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Lax/);
+
+  const invalidCallback = await request('/auth/callback?state=wrong&code=test');
+  assert.equal(invalidCallback.status, 401);
+});
+
+test('cloud pages and APIs require a valid session; local-only routes remain unavailable', async () => {
+  const insecure = await fetch(base + '/cv', { redirect: 'manual' });
+  assert.equal(insecure.status, 308);
+  assert.match(insecure.headers.get('strict-transport-security'), /max-age=/);
+
+  const page = await request('/cv', { redirect: 'manual' });
+  assert.equal(page.status, 302);
+  assert.match(page.headers.get('location'), /^\/login\?returnTo=/);
+
+  for (const route of ['/api/expand', '/api/score', '/api/login', '/api/search', '/api/apply', '/api/confirm', '/api/status', '/api/stop', '/api/unknown']) {
+    const api = await request(route, { method: route.endsWith('/status') ? 'GET' : 'POST' });
+    assert.equal(api.status, 401, `${route} should require a session`);
+  }
+
+  const cookie = '__Host-studio_session=' + auth.createSessionCookie();
+  const apply = await request('/apply', { headers: { cookie } });
+  assert.equal(apply.status, 404);
+  assert.match(await apply.text(), /Hanya tersedia lokal/);
+
+  const localEndpoint = await request('/api/login', {
+    method: 'POST',
+    headers: { cookie, origin, 'x-requested-with': 'XMLHttpRequest' }
+  });
+  assert.equal(localEndpoint.status, 404);
+  assert.deepEqual(await localEndpoint.json(), { error: 'Hanya tersedia lokal.' });
+
+  const sourceHtml = await request('/cv-original.html');
+  assert.equal(sourceHtml.status, 404);
+  const stylesheet = await request('/nav.css');
+  assert.equal(stylesheet.status, 200);
+});
+
+test('score endpoint validates and scores stateless jobs, and rejects invalid Origin', async () => {
+  const cookie = '__Host-studio_session=' + auth.createSessionCookie();
+  const headers = {
+    cookie,
+    origin,
+    'x-requested-with': 'XMLHttpRequest',
+    'content-type': 'application/json'
+  };
+  const response = await request('/api/score', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      jobs: [{ id: 'one', title: 'Data Engineer', company: 'Example', desc: 'Build data pipelines' }],
+      cvText: 'Build data pipelines with SQL',
+      role: 'Data Engineer'
+    })
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.jobs.length, 1);
+  assert.equal(result.jobs[0].id, 'one');
+  assert.equal(typeof result.jobs[0].score, 'number');
+
+  const oversized = await request('/api/score', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      jobs: Array.from({ length: 11 }, (_, i) => ({ id: String(i), title: 'Role', company: 'Example', desc: '' })),
+      cvText: '',
+      role: ''
+    })
+  });
+  assert.equal(oversized.status, 400);
+
+  const badOrigin = await request('/logout', {
+    method: 'POST',
+    headers: { cookie, origin: 'https://other.example', 'x-requested-with': 'XMLHttpRequest' }
+  });
+  assert.equal(badOrigin.status, 403);
+  const missingOrigin = await request('/logout', {
+    method: 'POST',
+    headers: { cookie, 'x-requested-with': 'XMLHttpRequest' }
+  });
+  assert.equal(missingOrigin.status, 403);
+  const missingHeader = await request('/logout', {
+    method: 'POST',
+    headers: { cookie, origin, 'content-type': 'application/json' }
+  });
+  assert.equal(missingHeader.status, 403);
+});
+
+test('cloud entrypoint does not load local automation modules', () => {
+  for (const modulePath of ['linkedin.js', 'pdf.js', 'resume.js', 'state.js']) {
+    assert.equal(
+      Object.keys(require.cache).some(file => file.endsWith(pathSeparator + modulePath)),
+      false,
+      `${modulePath} was loaded in cloud mode`
+    );
+  }
+  assert.equal(Object.keys(require.cache).some(file => file.includes(`${pathSeparator}playwright${pathSeparator}`)), false);
+});

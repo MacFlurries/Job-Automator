@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Apply - LinkedIn Easy Apply Studio</title>
+<style>
+/*CV_STYLE*/
+</style>
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="apply.css">
+</head>
+<body>
+<!--NAV-->
+<div id="apply">
+ <section class="card" id="noCV" hidden>
+  <h2>Belum ada CV tersimpan</h2>
+  <p class="hint">Easy Apply memakai CV dari CV Builder (untuk skor kecocokan dan PDF yang di-upload). Buka CV Builder dulu, lalu kembali ke sini.</p>
+  <button class="primary" id="goCV">Buka CV Builder</button>
+ </section>
+
+ <div id="app" hidden>
+  <section class="card cvinfo">
+   <div><b>CV aktif:</b> <span id="cvName"></span><br><small class="hint" id="cvMeta"></small></div>
+   <button class="small" id="goCV2">Ubah di CV Builder</button>
+   <button class="small" id="clearLocal">Hapus data lokal</button>
+  </section>
+
+  <div class="stepper" role="tablist">
+   <button class="stp" data-go="1"><i>1</i>Hubungkan LinkedIn</button>
+   <button class="stp" data-go="2"><i>2</i>Data form</button>
+   <button class="stp" data-go="3"><i>3</i>Cari lowongan</button>
+   <button class="stp" data-go="4"><i>4</i>Pilih &amp; kirim</button>
+  </div>
+
+  <section class="card" data-step="1" hidden>
+   <h2>1. Hubungkan LinkedIn</h2>
+   <p class="hint">Klik tombol, lalu login sendiri di jendela browser yang terbuka. Password tidak pernah lewat web ini.</p>
+   <div class="bar"><button class="primary" id="ea_login">Buka LinkedIn &amp; login</button><button class="danger" id="ea_stop">Stop semua</button></div>
+   <p class="inline-error" id="ea_login_error" role="alert" hidden></p>
+   <div class="note" id="loginNote" hidden><b>Jendela browser terpisah (Chromium dari Playwright) sedang dibuka.</b> Itu bukan halaman aplikasi ini. Login di jendela itu, lalu kembali ke tab ini dan klik "Lanjut". Jangan tutup jendela itu selama proses berjalan.</div>
+   <div class="nav2"><span></span><button class="primary" data-go="2">Lanjut</button></div>
+  </section>
+
+  <section class="card" data-step="2" hidden>
+   <h2>2. Data untuk form lamaran</h2>
+   <p class="hint">Dipakai untuk mengisi form Easy Apply. Kalau jawabannya kosong, kamu diminta mengisi sendiri. Tidak ada jawaban yang ditebak.</p>
+   <div id="ea_profile"></div>
+   <label for="ea_qa">Bank jawaban khusus (satu per baris: kata kunci = jawaban)</label>
+   <textarea id="ea_qa" rows="4" placeholder="python = 2&#10;sql = 2&#10;willing to relocate = Yes"></textarea>
+   <div class="nav2"><button data-go="1">Kembali</button><button class="primary" data-go="3">Lanjut</button></div>
+  </section>
+
+  <section class="card" data-step="3" hidden>
+   <h2>3. Cari lowongan</h2>
+   <p class="hint">Tulis role tujuan. Tombol AI mencari nama role lain yang isi pekerjaannya mirip.</p>
+   <div class="two"><div><label for="ea_role">Role tujuan</label><input id="ea_role" placeholder="Data Engineer"></div>
+   <div><label for="ea_loc">Lokasi</label><input id="ea_loc" value="Indonesia"></div></div>
+   <div class="two"><div id="filters"></div>
+   <div><label for="ea_limit">Maksimal lowongan</label><input id="ea_limit" type="number" min="1" max="40" value="15"></div></div>
+   <div class="bar" style="margin-top:12px"><button id="ea_expand">Cari role mirip (AI)</button></div>
+   <p class="inline-error" id="ea_expand_error" role="alert" hidden></p>
+   <div id="ea_chips" class="chips"></div>
+   <button class="primary" id="ea_search" style="width:100%;margin-top:12px">Cari lowongan Easy Apply</button>
+   <p class="inline-error" id="ea_search_error" role="alert" hidden></p>
+   <p class="hint" style="margin-top:8px">Hasil muncul di langkah 4. Saat pencarian jalan, pantau panel status di bawah.</p>
+   <div class="nav2"><button data-go="2">Kembali</button><button class="primary" data-go="4">Lanjut</button></div>
+  </section>
+
+  <section class="card" data-step="4" hidden>
+   <h2>4. Pilih &amp; kirim lamaran</h2>
+   <p class="hint">Diurutkan dari yang paling cocok dengan CV kamu. Centang yang mau dilamar.</p>
+   <p class="hint" id="ea_search_progress" role="status" hidden></p>
+   <div id="ea_jobs"><p class="hint">Belum ada hasil.</p></div>
+   <div class="two">
+    <div><label for="ea_mode">Cara kirim</label><select id="ea_mode" style="width:100%"><option value="review">Review dulu (aman)</option><option value="auto">Kirim otomatis</option></select></div>
+    <div><label for="ea_max">Maksimal per sesi (maks 25)</label><input id="ea_max" type="number" min="1" max="25" value="5"></div>
+   </div>
+   <button class="primary" id="ea_apply" style="width:100%;margin-top:12px">Mulai Easy Apply</button>
+   <p class="inline-error" id="ea_apply_error" role="alert" hidden></p>
+   <p class="hint" style="margin-top:8px">CV dari CV Builder otomatis dijadikan PDF dan di-upload. Proses berjalan di jendela Chromium terpisah; status tampil di panel bawah.</p>
+   <div class="nav2"><button data-go="3">Kembali</button><span></span></div>
+  </section>
+
+  <section class="card" id="status">
+   <div class="bar" style="justify-content:space-between"><h2 style="margin:0">Status</h2><span class="badge" id="badge">Siap</span></div>
+   <p class="hint" id="ea_status" style="margin:6px 0 0"></p>
+   <div id="waitBox" hidden></div>
+   <pre id="ea_log"></pre>
+  </section>
+ </div>
+</div>
+ <script src="filters-ui.js"></script>
+<script src="apply.js"></script>
+</body>
+</html>

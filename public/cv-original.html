@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATS CV Builder v3</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#d8dee6;--accent:#1f4fd8;--soft:#eaf0ff;--danger:#b3261e;--ok:#0a6b2e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header small{color:var(--mute);display:block;font-size:12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.danger{color:var(--danger)}
+button.small{padding:4px 9px;font-size:12px}
+:focus-visible{outline:3px solid #9db6ff;outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(340px,480px) 1fr;gap:20px;padding:20px;align-items:start}
+#form,#content{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px;line-height:1.4}
+#script{min-height:170px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.msg{font-size:13px;margin:10px 0 0;white-space:pre-wrap}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.entry{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:#fafbfc}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.entry-head b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-head div{display:flex;gap:4px}
+.add{margin-top:12px;width:100%;border-style:dashed;color:var(--accent)}
+.file{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin-top:6px;padding:10px 12px}
+.file.active{background:var(--soft);border-color:var(--accent)}
+.file span{display:block;min-width:0}
+.file b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{color:var(--mute);font-size:12px}
+.file em{font-style:normal;font-size:11px;color:var(--accent);font-weight:600}
+#fileBtns{margin-top:12px}
+#meta{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+#previewWrap{overflow:auto;position:sticky;top:70px;max-height:calc(100vh - 90px)}
+#cv{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:14mm 16mm;box-shadow:0 2px 14px rgba(0,0,0,.12);font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.38;color:#000}
+#cv h1{font-size:20pt;margin:0 0 4px;text-align:center}
+#cv .contact{text-align:center;font-size:9.5pt;margin-bottom:8px}
+#cv h2{font-size:11pt;margin:12px 0 5px;padding-bottom:2px;border-bottom:1.2px solid #000;text-transform:uppercase}
+#cv .row{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+#cv .sub{font-style:italic}
+#cv .link{font-size:9.5pt}
+#cv ul{margin:3px 0 0;padding-left:18px}
+#cv p{margin:0}
+@media(max-width:900px){main{grid-template-columns:1fr}#previewWrap{position:static;max-height:none}}
+@media(max-width:820px){#cv{width:100%;padding:10mm}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff}
+ header,#form,.topnav{display:none!important}
+ main{display:block;padding:0}
+ #previewWrap{position:static;max-height:none;overflow:visible}
+ #cv{box-shadow:none;width:auto;min-height:0;padding:0;margin:0}
+}
+</style>
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+<nav class="topnav"><b>LinkedIn Easy Apply Studio</b><a href="/cv" class="on" aria-current="page">CV Builder</a><a href="/apply">Easy Apply</a></nav>
+<header>
+ <div><h1>ATS CV Builder v3 - Script perubahan</h1><small>Semua file tersimpan otomatis di browser ini.</small></div>
+ <div class="bar">
+  <label style="margin:0;font-weight:500">Ukuran teks
+   <select id="size"><option value="10">Kecil</option><option value="10.5">Sedang</option><option value="11.5">Besar</option></select>
+  </label>
+  <button class="primary" id="print">Download PDF</button>
+ </div>
+</header>
+<main>
+ <div id="form">
+  <section class="card" id="scriptCard">
+   <h2>Script perubahan</h2>
+   <p class="hint">Tempel JSON dari AI untuk mengubah CV otomatis. Dicek dulu sebelum diterapkan, dan bisa di-undo.</p>
+   <textarea id="script" spellcheck="false" placeholder='{"target":"new","name":"CV Data Engineer - Perusahaan","role":"Data Engineer","ops":[{"op":"set","path":"summary","value":"..."}]}'></textarea>
+   <div class="bar" style="margin-top:10px">
+    <button class="primary" id="apply">Terapkan</button>
+    <button id="check">Cek saja</button>
+    <button id="undo">Undo</button>
+    <button id="copyPrompt">Salin prompt template</button>
+    <button id="copyPromptCv" title="Prompt yang sudah berisi data CV file yang sedang dibuka">Salin prompt + CV ini</button>
+   </div>
+   <p class="msg" id="scriptMsg" role="status"></p>
+  </section>
+  <section class="card" id="filesCard">
+   <h2>File CV saya</h2>
+   <p class="hint">Satu file untuk satu role tujuan. Klik file untuk membukanya.</p>
+   <div id="fileList"></div>
+   <div class="bar" id="fileBtns">
+    <button class="small" data-f="new">File baru (kosong)</button>
+    <button class="small" data-f="dup">Duplikat file ini</button>
+    <button class="small danger" data-f="del">Hapus file ini</button>
+    <button class="small" data-f="export">Backup semua (JSON)</button>
+    <button class="small" data-f="import">Restore backup</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+   </div>
+   <div id="meta"></div>
+  </section>
+  <div id="content"></div>
+ </div>
+ <div id="previewWrap"><div id="cv"></div></div>
+</main>
+
+<script>
+const KEY="ats-cv-v2";
+const TOP=["name","location","phone","email","linkedin","portfolio"];
+const RESERVED=[...TOP,"size","meta","v","sections"];
+const TYPES=["entries","list","text","skills"];
+const FIELDS={entries:["title","sub","dates","link","bullets"],skills:["label","value"]};
+const HEAD={summary:"Summary",experience:"Work Experience",education:"Education",projects:"Projects",organization:"Organizational Experience",skills:"Skills",achievements:"Achievements"};
+const EL={experience:["Jabatan","Perusahaan"],education:["Jurusan / gelar","Institusi"],organization:["Posisi","Organisasi"],projects:["Nama proyek","Konteks proyek"]};
+const PROMPT="Kamu editor CV. Ubah CV saya agar cocok dengan lowongan di bawah.\n\nATURAN KERAS\n- Jangan mengarang pengalaman, angka, tools, atau skill yang tidak ada di CV saya. Jika perlu info baru, tulis di meta.notes, jangan ditebak.\n- Jangan menambah keyword JD yang tidak saya kuasai.\n- Teks CV pakai bahasa yang sama dengan CV asli. Format ATS: kalimat polos, mulai kata kerja aksi, satu bullet satu pencapaian, tanpa simbol aneh.\n- Balas HANYA dengan satu blok JSON (tanpa penjelasan, tanpa teks lain).\n\nFORMAT\n{\"target\":\"new\",\"name\":\"CV <Role> - <Perusahaan>\",\"role\":\"<Role>\",\"ops\":[...]}\n- target \"new\" = buat CV baru dari CV di bawah.\n- target \"current\" = ubah CV yang sedang aktif (tanpa name dan role).\n\nOPERASI (ops dijalankan berurutan, tanpa eval)\n- set: {\"op\":\"set\",\"path\":\"summary\",\"value\":\"...\"} mengganti isi field\n- append: {\"op\":\"append\",\"path\":\"experience.0.bullets\",\"value\":\"bullet baru\"} menambah di akhir\n- replace: {\"op\":\"replace\",\"path\":\"summary\",\"find\":\"teks lama\",\"value\":\"teks baru\"} mengganti sebagian isi field\n- add: {\"op\":\"add\",\"section\":\"projects\",\"path\":\"projects\",\"value\":{...}} menambah item ke section\n- remove: {\"op\":\"remove\",\"path\":\"experience.3\"} menghapus item\n- move: {\"op\":\"move\",\"path\":\"experience.2\",\"to\":0} mengubah urutan item\n- add-section: {\"op\":\"add-section\",\"id\":\"projects\",\"heading\":\"Projects\",\"type\":\"entries\",\"after\":\"experience\"}\n- remove-section: {\"op\":\"remove-section\",\"id\":\"projects\"}\n- move-section: {\"op\":\"move-section\",\"id\":\"projects\",\"after\":\"education\"}\n- size: {\"op\":\"size\",\"value\":\"10\"} mengubah ukuran teks (10, 10.5, atau 11.5)\n- sembunyikan section: {\"op\":\"set\",\"path\":\"achievements.visible\",\"value\":false}\n\nPATH\n- Bentuk: <idSection>.<nomorItem>.<field>, nomor mulai dari 0.\n- Section dan field: summary, experience|education|organization|projects.N.(title|sub|dates|link|bullets), skills.N.(label|value), achievements, meta.notes.\n- Tipe section: entries (title, sub, dates, link, bullets), list (teks per baris), text (satu paragraf), skills (label + value).\n- Nomor item mengikuti urutan di CV di bawah. Jangan menebak nomor, hitung dari CV. Jika ada langkah add-section atau remove yang menggeser nomor, hitung ulang nomor langkah berikutnya.\n- Bullets bisa berupa satu string dengan satu bullet per baris (pisah dengan \\n). Jika array ditolak, pakai string.\n- Id yang tidak boleh dipakai untuk section: name, location, phone, email, linkedin, portfolio, size, meta, v, sections.\n\nCARA KERJA\n1. Ambil 8-12 keyword dari JD, cocokkan dengan CV (sudah ada, ada tapi tidak terlihat, benar-benar kosong).\n2. Tulis ulang hanya yang perlu: summary, bullet pengalaman, urutan section, skills. Hapus bullet atau section yang tidak relevan dengan sembunyikan (visible=false), bukan menghapus, kecuali memang tidak berguna.\n3. Item yang tidak berubah tidak perlu ditulis.\n4. Untuk field yang diganti penuh, gunakan set pada seluruh isi field, bukan path dengan nomor bullet (bullets.N tidak didukung).\n5. Di meta.notes, tulis ringkas: keyword JD yang belum bisa dijawab CV, hal yang perlu saya konfirmasi, dan risiko lowongan (lokasi, izin kerja).\n\nLOWONGAN:\n<tempel JD>\n\nCV SAYA:\n<tempel hasil Backup JSON>";
+
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const mk=(name,data,role="")=>({id:uid(),name,role,notes:"",updated:Date.now(),data});
+
+function migrate(d){
+ if(!Array.isArray(d.sections)){
+  d.sections=[["summary","text"],["experience","entries"],["education","entries"],["organization","entries"],["skills","skills"],["achievements","list"]]
+   .map(([id,type])=>({id,heading:HEAD[id],type,visible:true}));
+ }
+ d.sections.forEach(s=>{
+  if(s.visible===undefined)s.visible=true;
+  if(d[s.id]===undefined)d[s.id]=(s.type==="entries"||s.type==="skills")?[]:"";
+ });
+ TOP.forEach(k=>{if(typeof d[k]!=="string")d[k]=""});
+ d.size=d.size||"10.5";d.v=3;return d;
+}
+const BLANK=()=>migrate({size:"10.5"});
+
+let DB,S,UNDO=[];
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||!Array.isArray(DB.files)||!DB.files.length){
+ const f=mk("CV Baru",BLANK());
+ DB={active:f.id,files:[f]};
+}
+DB.files.forEach(f=>migrate(f.data));
+const cur=()=>DB.files.find(f=>f.id===DB.active)||DB.files[0];
+const sync=()=>{DB.active=cur().id;S=cur().data};
+sync();
+const save=()=>{cur().updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert("Gagal menyimpan. Penyimpanan browser mungkin penuh atau diblokir.")}};
+const fmt=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+
+/* ===== Engine script perubahan ===== */
+const norm={
+ line:v=>String(Array.isArray(v)?v.join(" "):v??"").trim(),
+ multi:v=>(Array.isArray(v)?v:String(v??"").split("\n")).map(s=>String(s).trim()).filter(Boolean).join("\n"),
+ skillv:v=>(Array.isArray(v)?v:String(v??"").split(",")).map(s=>String(s).trim()).filter(Boolean).join(", "),
+ note:v=>Array.isArray(v)?v.join("\n"):String(v??"")
+};
+function mkItem(type,v){
+ if(!v||typeof v!=="object"||Array.isArray(v))throw new Error("value item harus berupa objek");
+ if(type==="skills")return{label:norm.line(v.label),value:norm.skillv(v.value)};
+ return{title:norm.line(v.title),sub:norm.line(v.sub),dates:norm.line(v.dates),link:norm.line(v.link),bullets:norm.multi(v.bullets)};
+}
+function mkItems(type,v){
+ if(!Array.isArray(v))throw new Error("value harus berupa array item");
+ return v.map(x=>mkItem(type,x));
+}
+function resolve(st,path){
+ if(typeof path!=="string"||!path)throw new Error("path kosong");
+ const p=path.split("."),id=p[0],d=st.d;
+ if(id==="meta"){
+  if(p.length!==2||p[1]!=="notes")throw new Error("hanya meta.notes yang didukung");
+  return{kind:"note",get:()=>st.notes,set:v=>{st.notes=v}};
+ }
+ if(TOP.includes(id)){
+  if(p.length!==1)throw new Error(`path ${path} tidak valid`);
+  return{kind:"line",get:()=>d[id],set:v=>{d[id]=v}};
+ }
+ const sec=d.sections.find(s=>s.id===id);
+ if(!sec)throw new Error(`section "${id}" tidak ditemukan`);
+ if(p.length===1)return{sec,whole:true,kind:sec.type==="list"?"multi":sec.type==="text"?"line":"array",get:()=>d[id],set:v=>{d[id]=v}};
+ if(p.length===2&&p[1]==="visible")return{kind:"bool",get:()=>sec.visible,set:v=>{sec.visible=v}};
+ if(p.length===2&&p[1]==="heading")return{kind:"line",get:()=>sec.heading,set:v=>{sec.heading=v}};
+ if(sec.type!=="entries"&&sec.type!=="skills")throw new Error(`section "${id}" bertipe ${sec.type} dan tidak punya item bernomor`);
+ const arr=d[id],i=Number(p[1]);
+ if(!/^\d+$/.test(p[1])||!arr[i])throw new Error(`item ${id}.${p[1]} tidak ada (section ${id} punya ${arr.length} item, nomor mulai dari 0)`);
+ if(p.length===2)return{item:true,arr,i,sec};
+ if(p.length>3||!FIELDS[sec.type].includes(p[2]))throw new Error(`field "${p.slice(2).join(".")}" tidak valid untuk ${id} (pakai ${FIELDS[sec.type].join("|")})`);
+ const f=p[2];
+ return{kind:f==="bullets"?"multi":f==="value"?"skillv":"line",get:()=>arr[i][f],set:v=>{arr[i][f]=v}};
+}
+const secIdx=(d,id)=>{const i=d.sections.findIndex(s=>s.id===id);if(i<0)throw new Error(`section "${id}" tidak ditemukan`);return i};
+const OPS={
+ set(st,o){
+  if(!("value" in o))throw new Error("value wajib ada");
+  const r=resolve(st,o.path);
+  if(r.kind==="bool"){if(typeof o.value!=="boolean")throw new Error("value harus true atau false");r.set(o.value);return}
+  if(r.kind==="array"){r.set(mkItems(r.sec.type,o.value));return}
+  if(r.item){r.arr[r.i]=mkItem(r.sec.type,o.value);return}
+  r.set(norm[r.kind](o.value));
+ },
+ append(st,o){
+  if(!("value" in o))throw new Error("value wajib ada");
+  const r=resolve(st,o.path);
+  if(r.kind==="array"){
+   const a=st.d[o.path.split(".")[0]];
+   (Array.isArray(o.value)?o.value:[o.value]).forEach(x=>a.push(mkItem(r.sec.type,x)));return;
+  }
+  if(r.item||r.kind==="bool")throw new Error("append hanya untuk field teks atau section");
+  const add=norm[r.kind](o.value),c=r.get()||"";
+  if(!add)return;
+  r.set(!c?add:c+(r.kind==="multi"||r.kind==="note"?"\n":r.kind==="skillv"?", ":" ")+add);
+ },
+ replace(st,o){
+  const r=resolve(st,o.path),f=o.find??o.from,t=o.value??o.to??o.with;
+  if(r.item||r.kind==="array"||r.kind==="bool")throw new Error("replace hanya untuk field teks");
+  if(typeof f!=="string"||!f||t===undefined)throw new Error('butuh "find" dan "value"');
+  const c=String(r.get()??"");
+  if(!c.includes(f))throw new Error(`teks "${f}" tidak ditemukan di ${o.path}`);
+  r.set(norm[r.kind](c.split(f).join(String(t))));
+ },
+ add(st,o){
+  const id=o.section||String(o.path||"").split(".")[0],sec=st.d.sections[secIdx(st.d,id)];
+  if(sec.type!=="entries"&&sec.type!=="skills")throw new Error(`section "${id}" bertipe ${sec.type}, tidak bisa ditambah item`);
+  const it=mkItem(sec.type,o.value),a=st.d[id];
+  if(Number.isInteger(o.index)&&o.index>=0&&o.index<=a.length)a.splice(o.index,0,it);else a.push(it);
+ },
+ remove(st,o){
+  const r=resolve(st,o.path);
+  if(!r.item)throw new Error("remove butuh path item, contoh experience.3");
+  r.arr.splice(r.i,1);
+ },
+ move(st,o){
+  const r=resolve(st,o.path),to=Number(o.to);
+  if(!r.item)throw new Error("move butuh path item, contoh experience.2");
+  if(!Number.isInteger(to)||to<0||to>=r.arr.length)throw new Error(`"to" harus 0 sampai ${r.arr.length-1}`);
+  const [x]=r.arr.splice(r.i,1);r.arr.splice(to,0,x);
+ },
+ "add-section"(st,o){
+  const id=o.id,d=st.d;
+  if(typeof id!=="string"||!/^[a-z][a-z0-9_-]{0,30}$/i.test(id))throw new Error("id section tidak valid (huruf/angka, mulai huruf)");
+  if(RESERVED.includes(id))throw new Error(`id "${id}" tidak boleh dipakai`);
+  if(d.sections.some(s=>s.id===id))throw new Error(`section "${id}" sudah ada`);
+  const type=o.type||"entries";
+  if(!TYPES.includes(type))throw new Error(`type harus salah satu: ${TYPES.join(", ")}`);
+  const sec={id,heading:norm.line(o.heading)||HEAD[id]||id,type,visible:true};
+  if(o.after!==undefined&&o.after!==null&&o.after!=="")d.sections.splice(secIdx(d,o.after)+1,0,sec);else d.sections.push(sec);
+  d[id]=(type==="entries"||type==="skills")?[]:"";
+ },
+ "remove-section"(st,o){
+  const i=secIdx(st.d,o.id);st.d.sections.splice(i,1);delete st.d[o.id];
+ },
+ "move-section"(st,o){
+  const d=st.d,i=secIdx(d,o.id),[s]=d.sections.splice(i,1);
+  if(o.after){d.sections.splice(secIdx(d,o.after)+1,0,s)}
+  else if(o.before){d.sections.splice(secIdx(d,o.before),0,s)}
+  else{d.sections.splice(i,0,s);throw new Error('butuh "after" atau "before"')}
+ },
+ size(st,o){
+  const v=String(o.value);
+  if(!["10","10.5","11.5"].includes(v))throw new Error("value harus 10, 10.5, atau 11.5");
+  st.d.size=v;
+ }
+};
+function parseScript(txt){
+ let t=String(txt||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
+ const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a<0||b<a)throw new Error("Tidak ada JSON di kotak script.");
+ let s;
+ try{s=JSON.parse(t.slice(a,b+1))}catch(e){throw new Error("JSON tidak valid: "+e.message)}
+ if(!s||typeof s!=="object"||Array.isArray(s))throw new Error("Script harus berupa satu objek JSON.");
+ if(!Array.isArray(s.ops)||!s.ops.length)throw new Error('Script harus punya array "ops" yang tidak kosong.');
+ if(s.target!=="new"&&s.target!=="current")throw new Error('"target" harus "new" atau "current".');
+ return s;
+}
+function plan(s){
+ const base=cur(),st={d:clone(base.data),notes:base.notes||""};
+ s.ops.forEach((o,i)=>{
+  try{
+   if(!o||typeof o!=="object")throw new Error("operasi harus berupa objek");
+   const fn=OPS[o.op];
+   if(!fn)throw new Error(`operasi "${o.op}" tidak dikenal`);
+   fn(st,o);
+  }catch(e){throw new Error(`Langkah ${i+1} (${o&&o.op}): ${e.message}`)}
+ });
+ return st;
+}
+
+/* ===== Form ===== */
+function fld(label,path,val,o={}){
+ const id="f_"+path.replace(/\./g,"_");
+ const tag=o.area?`<textarea id="${id}" data-path="${path}" rows="${o.rows||4}" placeholder="${esc(o.ph||"")}">${esc(val)}</textarea>`
+  :`<input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="${esc(o.ph||"")}">`;
+ return `<div><label for="${id}">${label}</label>${tag}</div>`;
+}
+function buildFiles(){
+ $("#fileList").innerHTML=DB.files.map(f=>`<button class="file ${f.id===DB.active?"active":""}" data-open="${f.id}">
+  <span><b>${esc(f.name||"Tanpa nama")}</b><small>${esc(f.role||"Role belum diisi")} - ${fmt(f.updated)}</small></span>${f.id===DB.active?"<em>Dibuka</em>":""}</button>`).join("");
+}
+function buildMeta(){
+ const f=cur();
+ $("#meta").innerHTML=`<label for="m_name">Nama file</label><input id="m_name" data-meta="name" value="${esc(f.name)}" placeholder="CV Data Engineer - Tokopedia">
+ <label for="m_role">Role tujuan</label><input id="m_role" data-meta="role" value="${esc(f.role)}" placeholder="Data Engineer">
+ <label for="m_notes">Catatan (link lowongan, keyword JD)</label><textarea id="m_notes" data-meta="notes" rows="3">${esc(f.notes)}</textarea>`;
+}
+function buildForm(){
+ let h=`<section class="card"><h2>Data diri</h2><p class="hint">Tampil di bagian atas CV.</p>
+ ${fld("Nama lengkap","name",S.name)}
+ <div class="two">${fld("Telepon","phone",S.phone)}${fld("Email","email",S.email)}</div>
+ ${fld("Kota, negara","location",S.location)}
+ <div class="two">${fld("URL LinkedIn","linkedin",S.linkedin)}${fld("URL Portofolio / GitHub","portfolio",S.portfolio,{ph:"https://..."})}</div></section>`;
+ S.sections.forEach(s=>{
+  const id=s.id,l=EL[id]||["Judul","Keterangan"];
+  h+=`<section class="card"><div class="entry-head"><h2>${esc(s.heading||id)}</h2><div>
+   <button class="small" data-sact="up" data-id="${id}">Naik</button>
+   <button class="small" data-sact="down" data-id="${id}">Turun</button></div></div>
+   <label style="font-weight:500"><input type="checkbox" data-vis="${id}" ${s.visible?"checked":""} style="width:auto;margin-right:6px">Tampilkan di CV</label>
+   ${fld("Judul section",`${id}.heading`,s.heading)}`;
+  if(s.type==="text")h+=fld("Isi",id,S[id],{area:1,rows:4});
+  else if(s.type==="list")h+=fld("Satu baris per item",id,S[id],{area:1,rows:6});
+  else if(s.type==="skills"){
+   S[id].forEach((e,i)=>{
+    h+=`<div class="entry"><div class="entry-head"><b>${esc(e.label||"Grup baru")}</b><div>
+     <button class="small danger" data-act="del" data-sec="${id}" data-i="${i}">Hapus</button></div></div>
+     ${fld("Nama kategori",`${id}.${i}.label`,e.label)}
+     ${fld("Skill (pisah koma)",`${id}.${i}.value`,e.value,{area:1,rows:3})}</div>`;
+   });
+   h+=`<button class="add" data-act="add" data-sec="${id}">Tambah grup skill</button>`;
+  }else{
+   S[id].forEach((e,i)=>{
+    h+=`<div class="entry"><div class="entry-head"><b>${esc(e.title||"Entri baru")}</b><div>
+     <button class="small" data-act="up" data-sec="${id}" data-i="${i}">Naik</button>
+     <button class="small" data-act="down" data-sec="${id}" data-i="${i}">Turun</button>
+     <button class="small danger" data-act="del" data-sec="${id}" data-i="${i}">Hapus</button></div></div>
+     ${fld(l[0],`${id}.${i}.title`,e.title)}
+     ${fld(l[1],`${id}.${i}.sub`,e.sub)}
+     <div class="two">${fld("Tanggal",`${id}.${i}.dates`,e.dates,{ph:"Jan 2024 - Dec 2024"})}${fld("Link (opsional)",`${id}.${i}.link`,e.link,{ph:"https://..."})}</div>
+     ${fld("Pencapaian (satu per baris)",`${id}.${i}.bullets`,e.bullets,{area:1,rows:5})}</div>`;
+   });
+   h+=`<button class="add" data-act="add" data-sec="${id}">Tambah entri</button>`;
+  }
+  h+=`</section>`;
+ });
+ $("#content").innerHTML=h;
+}
+function bullets(t){
+ const l=String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
+ return l.length?"<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>":"";
+}
+function buildCV(){
+ const contact=[S.location,S.phone,S.email,S.linkedin,S.portfolio].filter(Boolean).map(esc).join(" | ");
+ let h=`<h1>${esc(S.name)||"Nama kamu"}</h1><div class="contact">${contact}</div>`;
+ S.sections.forEach(s=>{
+  if(!s.visible)return;
+  const v=S[s.id];let b="";
+  if(s.type==="text"){if(String(v).trim())b=`<p>${esc(v)}</p>`}
+  else if(s.type==="list")b=bullets(v);
+  else if(s.type==="skills")b=v.map(x=>`<p><b>${esc(x.label)}:</b> ${esc(x.value)}</p>`).join("");
+  else b=v.map(e=>`<div class="row"><b>${esc(e.title)}</b><span>${esc(e.dates)}</span></div>`
+   +(e.sub?`<div class="sub">${esc(e.sub)}</div>`:"")+(e.link?`<div class="link">${esc(e.link)}</div>`:"")+bullets(e.bullets)).join("");
+  if(b)h+=`<h2>${esc(s.heading||s.id)}</h2>`+b;
+ });
+ const cv=$("#cv");cv.innerHTML=h;cv.style.fontSize=(S.size||"10.5")+"pt";
+ $("#size").value=S.size||"10.5";
+}
+const buildAll=()=>{sync();buildFiles();buildMeta();buildForm();buildCV()};
+
+/* ===== Event form ===== */
+$("#content").addEventListener("input",e=>{
+ const p=e.target.dataset.path;if(!p)return;
+ try{resolve({d:S,notes:""},p).set(e.target.value)}catch(x){return}
+ save();buildCV();
+ if(/\.title$|\.label$/.test(p)){const h=e.target.closest(".entry")?.querySelector(".entry-head b");if(h)h.textContent=e.target.value||"Entri baru"}
+});
+$("#content").addEventListener("change",e=>{
+ const id=e.target.dataset.vis;if(!id)return;
+ S.sections.find(s=>s.id===id).visible=e.target.checked;save();buildCV();
+});
+$("#content").addEventListener("click",e=>{
+ const sb=e.target.closest("[data-sact]");
+ if(sb){
+  const i=S.sections.findIndex(s=>s.id===sb.dataset.id),j=sb.dataset.sact==="up"?i-1:i+1;
+  if(j>=0&&j<S.sections.length)[S.sections[i],S.sections[j]]=[S.sections[j],S.sections[i]];
+  save();buildForm();buildCV();return;
+ }
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const k=b.dataset.sec,i=+b.dataset.i,a=b.dataset.act,arr=S[k],t=S.sections.find(s=>s.id===k).type;
+ if(a==="add")arr.push(t==="skills"?{label:"",value:""}:{title:"",sub:"",dates:"",link:"",bullets:""});
+ if(a==="del"&&confirm("Hapus entri ini?"))arr.splice(i,1);
+ if(a==="up"&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+ if(a==="down"&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+ save();buildForm();buildCV();buildFiles();
+});
+$("#meta").addEventListener("input",e=>{
+ const m=e.target.dataset.meta;if(!m)return;
+ cur()[m]=e.target.value;save();buildFiles();
+});
+$("#filesCard").addEventListener("click",e=>{
+ const o=e.target.closest("[data-open]");
+ if(o){DB.active=o.dataset.open;save();buildAll();return}
+ const b=e.target.closest("[data-f]");if(!b)return;
+ const a=b.dataset.f;
+ if(a==="new"){const f=mk("File baru",BLANK());DB.files.push(f);DB.active=f.id;save();buildAll()}
+ if(a==="dup"){const c=cur(),f=mk(c.name+" (salinan)",clone(c.data),c.role);f.notes=c.notes;DB.files.push(f);DB.active=f.id;save();buildAll()}
+ if(a==="del"){
+  if(DB.files.length<2){alert("Minimal harus ada satu file.");return}
+  if(!confirm(`Hapus file "${cur().name}"? Ini tidak bisa dibatalkan.`))return;
+  DB.files=DB.files.filter(f=>f.id!==DB.active);DB.active=DB.files[0].id;save();buildAll();
+ }
+ if(a==="export"){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  const l=document.createElement("a");l.href=URL.createObjectURL(blob);
+  l.download="cv-backup-"+new Date().toISOString().slice(0,10)+".json";l.click();URL.revokeObjectURL(l.href);
+ }
+ if(a==="import")$("#importFile").click();
+});
+$("#importFile").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!d.files||!Array.isArray(d.files))throw 0;
+   d.files.forEach(f=>{DB.files.push({...f,id:uid(),name:f.name+" (restore)",data:migrate(f.data)})});
+   save();buildAll();alert(d.files.length+" file ditambahkan.");
+  }catch(x){alert("File backup tidak valid.")}
+  e.target.value="";
+ };
+ r.readAsText(file);
+});
+$("#size").addEventListener("change",e=>{S.size=e.target.value;save();buildCV()});
+$("#print").addEventListener("click",()=>{
+ const old=document.title;document.title=(cur().name||"CV").replace(/[^\w-]+/g,"_");
+ window.print();document.title=old;
+});
+
+/* ===== Event script perubahan ===== */
+const msg=(t,ok)=>{const m=$("#scriptMsg");m.textContent=t;m.className="msg "+(ok?"ok":"err")};
+function runScript(commit){
+ try{
+  const s=parseScript($("#script").value),st=plan(s);
+  const info=s.target==="new"?`akan membuat file baru "${s.name||("CV "+(s.role||"baru"))}"`:"akan mengubah file yang sedang dibuka";
+  const notes=st.notes!==(cur().notes||"")?"\nCatatan (meta.notes) ikut diperbarui, cek kolom Catatan setelah diterapkan.":"";
+  if(!commit){msg(`Valid. ${s.ops.length} langkah, ${info}.${notes}`,true);return}
+  UNDO.push(JSON.stringify(DB));if(UNDO.length>10)UNDO.shift();
+  if(s.target==="new"){
+   const f=mk(s.name||("CV "+(s.role||"baru")),st.d,s.role||"");f.notes=st.notes;
+   DB.files.push(f);DB.active=f.id;
+  }else{const c=cur();c.data=st.d;c.notes=st.notes}
+  save();buildAll();
+  msg(`Berhasil: ${s.ops.length} langkah diterapkan.${notes} Klik Undo untuk membatalkan.`,true);
+ }catch(e){msg(e.message,false)}
+}
+$("#apply").addEventListener("click",()=>runScript(true));
+$("#check").addEventListener("click",()=>runScript(false));
+$("#undo").addEventListener("click",()=>{
+ if(!UNDO.length){msg("Tidak ada perubahan yang bisa di-undo.",false);return}
+ DB=JSON.parse(UNDO.pop());save();buildAll();msg("Perubahan terakhir dibatalkan.",true);
+});
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}
+ catch(e){
+  const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(x){}
+  a.remove();return ok;
+ }
+}
+$("#copyPrompt").addEventListener("click",async()=>{
+ msg(await copyText(PROMPT)?"Prompt template disalin. Isi bagian LOWONGAN dan CV SAYA, lalu kirim ke AI.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
+});
+$("#copyPromptCv").addEventListener("click",async()=>{
+ const full=PROMPT.replace("<tempel hasil Backup JSON>",()=>JSON.stringify(cur().data));
+ msg(await copyText(full)?"Prompt + data CV file ini disalin. Tinggal tempel JD di bagian LOWONGAN.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
+});
+buildAll();
+</script>
+<script src="cv-bridge.js"></script>
+</body>
+</html>

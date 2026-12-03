@@ -5,7 +5,7 @@ const pages = path.join(__dirname, '../server/pages');
 const cloud = process.env.DEPLOY_MODE === 'cloud' || !!process.env.VERCEL;
 const src = fs.readFileSync(pub('cv-original.html'), 'utf8')
   .replace(/<nav class="topnav">[\s\S]*?<\/nav>/, '');
-const nav = on => `<nav class="topnav"><b>LinkedIn Easy Apply Studio</b><a href="/cv"${on === 'cv' ? ' class="on" aria-current="page"' : ''}>CV Builder</a>${cloud ? '' : `<a href="/apply"${on === 'apply' ? ' class="on" aria-current="page"' : ''}>Easy Apply</a>`}</nav>`;
+const nav = on => `<nav class="topnav"><a class="brand" href="/cv"><img src="/hireflow-logo.jpg" alt=""><span>Hireflow</span></a><a href="/cv"${on === 'cv' ? ' class="on" aria-current="page"' : ''}>CV Builder</a>${cloud ? '' : `<a href="/apply"${on === 'apply' ? ' class="on" aria-current="page"' : ''}>Easy Apply</a>`}</nav>`;
 
 const cv = src
   .replace('</style>', () => '</style>\n<link rel="stylesheet" href="nav.css">')

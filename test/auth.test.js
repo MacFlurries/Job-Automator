@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const { before, test } = require('node:test');
 const { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } = require('jose');
 const { cspFor } = require('../server/lib/app');
@@ -90,4 +91,7 @@ test('CSP hashes inline scripts and forbids eval and framing', () => {
   assert.match(csp, /script-src 'self' 'sha256-/);
   assert.doesNotMatch(csp, /unsafe-eval/);
   assert.match(csp, /frame-ancestors 'none'/);
+  const crlfBody = 'window.ready = true;\r\nwindow.done = true;';
+  const browserHash = crypto.createHash('sha256').update(crlfBody.replace(/\r\n?/g, '\n')).digest('base64');
+  assert.ok(cspFor(`<script>${crlfBody}</script>`).includes(`'sha256-${browserHash}'`));
 });

@@ -1,12 +1,12 @@
 // Dimuat di /cv. (1) Menyimpan salinan CV yang sedang dibuka agar bisa dibaca /apply.
 // (2) Panel "Script perubahan": tempel JSON dari AI, lalu CV diubah otomatis (tanpa eval, aman).
-// Memakai skema v2 dari cv.html: S.sections = [{id, heading, type, visible, items|text}].
+// Memakai section descriptors di S.sections dan data section pada S[id].
 (() => {
   /* ---------- 1. Snapshot untuk /apply (tidak berubah) ---------- */
   let t = null;
-  const secText = sc => sc.type === 'text' || sc.type === 'list' ? sc.text
-    : sc.type === 'skills' ? sc.items.map(x => (x.label ? x.label + ': ' : '') + x.value).join('\n')
-    : sc.items.map(e => [e.title, e.sub, e.bullets].filter(Boolean).join(' ')).join('\n');
+  const secText = sc => sc.type === 'text' || sc.type === 'list' ? S[sc.id]
+    : sc.type === 'skills' ? S[sc.id].map(x => (x.label ? x.label + ': ' : '') + x.value).join('\n')
+    : S[sc.id].map(e => [e.title, e.sub, e.bullets].filter(Boolean).join(' ')).join('\n');
   const snap = () => {
     try {
       const f = cur(), el = document.getElementById('cv');

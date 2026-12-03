@@ -6,7 +6,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": ["server/pages/**", "public/*.css", "public/*.js"]
+      "includeFiles": "{server/pages/**,public/*.css,public/*.js}"
     }
   }
 }

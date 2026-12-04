@@ -38,10 +38,31 @@ test('public login starts OAuth with state, nonce, PKCE, and secure transaction 
   assert.ok(redirect.searchParams.get('nonce'));
   assert.ok(redirect.searchParams.get('code_challenge'));
   assert.equal(redirect.searchParams.get('code_challenge_method'), 'S256');
-  assert.match(response.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Lax/);
+  assert.equal(redirect.searchParams.get('response_mode'), 'form_post');
+  assert.match(response.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=None/);
 
-  const invalidCallback = await request('/auth/callback?state=wrong&code=test');
+  const invalidCallback = await request('/auth/callback', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ state: 'wrong', code: 'test' })
+  });
   assert.equal(invalidCallback.status, 401);
+
+  const oldQueryCallback = await request('/auth/callback?state=visible&code=visible', { redirect: 'manual' });
+  assert.equal(oldQueryCallback.status, 303);
+  assert.equal(oldQueryCallback.headers.get('location'), '/login');
+  assert.match(oldQueryCallback.headers.get('referrer-policy'), /no-referrer/);
+  assert.doesNotMatch(oldQueryCallback.headers.get('location'), /state|code/);
+
+  const previousOrigin = process.env.APP_ORIGIN;
+  try {
+    process.env.APP_ORIGIN = 'https://canonical.example';
+    const nonCanonical = await request('/login?returnTo=%2Fcv', { redirect: 'manual' });
+    assert.equal(nonCanonical.status, 308);
+    assert.equal(nonCanonical.headers.get('location'), 'https://canonical.example/login?returnTo=%2Fcv');
+  } finally {
+    process.env.APP_ORIGIN = previousOrigin;
+  }
 });
 
 test('cloud pages and APIs require a valid session; local-only routes remain unavailable', async () => {
@@ -52,6 +73,9 @@ test('cloud pages and APIs require a valid session; local-only routes remain una
   const page = await request('/cv', { redirect: 'manual' });
   assert.equal(page.status, 302);
   assert.match(page.headers.get('location'), /^\/login\?returnTo=/);
+  const jobsPage = await request('/jobs', { redirect: 'manual' });
+  assert.equal(jobsPage.status, 302);
+  assert.match(jobsPage.headers.get('location'), /^\/login\?returnTo=%2Fjobs/);
 
   for (const route of ['/api/expand', '/api/score', '/api/login', '/api/search', '/api/apply', '/api/confirm', '/api/status', '/api/stop', '/api/unknown']) {
     const api = await request(route, { method: route.endsWith('/status') ? 'GET' : 'POST' });

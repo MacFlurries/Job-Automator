@@ -5,7 +5,7 @@ const pages = path.join(__dirname, '../server/pages');
 const cloud = process.env.DEPLOY_MODE === 'cloud' || !!process.env.VERCEL;
 const src = fs.readFileSync(pub('cv-original.html'), 'utf8')
   .replace(/<nav class="topnav">[\s\S]*?<\/nav>/, '');
-const nav = on => `<nav class="topnav"><a class="brand" href="/cv"><img src="/hireflow-logo.jpg" alt=""><span>Hireflow</span></a><a href="/cv"${on === 'cv' ? ' class="on" aria-current="page"' : ''}>CV Builder</a>${cloud ? '' : `<a href="/apply"${on === 'apply' ? ' class="on" aria-current="page"' : ''}>Easy Apply</a>`}</nav>`;
+const nav = on => `<nav class="topnav"><a class="brand" href="/cv"><img src="/hireflow-logo.jpg" alt=""><span>Hireflow</span></a><a href="/cv"${on === 'cv' ? ' class="on" aria-current="page"' : ''}>CV Builder</a><a href="/jobs"${on === 'jobs' ? ' class="on" aria-current="page"' : ''}>Cocokkan Lowongan</a>${cloud ? '' : `<a href="/apply"${on === 'apply' ? ' class="on" aria-current="page"' : ''}>Easy Apply</a>`}</nav>`;
 
 const cv = src
   .replace('</style>', () => '</style>\n<link rel="stylesheet" href="nav.css">')
@@ -13,6 +13,12 @@ const cv = src
   .replace('</body>', () => '<script src="cv-bridge.js"></script>\n</body>');
 fs.mkdirSync(pages, { recursive: true });
 fs.writeFileSync(path.join(pages, 'cv.html'), cv);
+
+const jobMatch = fs.readFileSync(pub('job-match.template.html'), 'utf8')
+  .replace('<!--NAV-->', () => nav('jobs'))
+  .replace('</head>', () => '<link rel="stylesheet" href="nav.css">\n<link rel="stylesheet" href="job-match.css">\n</head>')
+  .replace('</body>', () => '<script src="job-match.js"></script>\n</body>');
+fs.writeFileSync(path.join(pages, 'jobs.html'), jobMatch);
 
 const css = (src.match(/<style>([\s\S]*?)<\/style>/) || [, ''])[1];
 const apply = fs.readFileSync(pub('apply.template.html'), 'utf8')

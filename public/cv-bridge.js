@@ -13,7 +13,7 @@
       const text = S.sections.filter(sc => sc.visible).map(secText).filter(x => x && x.trim()).join('\n');
       localStorage.setItem('ea-cv-snapshot', JSON.stringify({
         v: 2, html: el.innerHTML, size: S.size, role: f.role || '', fileName: f.name || '', text,
-        p: { phone: S.phone, email: S.email, location: S.location, linkedin: S.linkedin, portfolio: S.portfolio }, updated: Date.now()
+        p: { name: S.name, phone: S.phone, email: S.email, location: S.location, linkedin: S.linkedin, portfolio: S.portfolio }, updated: Date.now()
       }));
     } catch (e) {}
   };

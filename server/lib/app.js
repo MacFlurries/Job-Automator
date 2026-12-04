@@ -36,6 +36,12 @@ function appOrigin(mode) {
   return url.origin;
 }
 
+function canonicalRequestUrl(req, origin) {
+  const parsed = new URL(req.originalUrl, 'http://hireflow.invalid');
+  if (parsed.origin !== 'http://hireflow.invalid') return null;
+  return new URL(parsed.pathname + parsed.search, origin);
+}
+
 function readCookies(req) {
   return Object.fromEntries(String(req.headers.cookie || '').split(';').map(part => {
     const index = part.indexOf('=');
@@ -43,10 +49,10 @@ function readCookies(req) {
   }).filter(([name]) => name));
 }
 
-function appendCookie(res, name, value, maxAge) {
+function appendCookie(res, name, value, maxAge, sameSite = 'Lax') {
   const prior = res.getHeader('Set-Cookie');
   const cookies = prior ? [].concat(prior) : [];
-  cookies.push(`${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`);
+  cookies.push(`${name}=${value}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`);
   res.setHeader('Set-Cookie', cookies);
 }
 
@@ -102,9 +108,25 @@ function createApp({ mode, localRoutes } = {}) {
     if (mode === 'cloud') {
       res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
       if (!req.secure) {
-        try { return res.redirect(308, new URL(req.originalUrl, appOrigin(mode)).href); }
+        try {
+          const target = canonicalRequestUrl(req, appOrigin(mode));
+          return target ? res.redirect(308, target.href) : res.status(400).send('Invalid request path.');
+        }
         catch (e) { return res.status(503).send('HTTPS origin is not configured.'); }
       }
+      try {
+        const canonicalOrigin = appOrigin(mode);
+        if (String(req.get('host') || '').toLowerCase() !== new URL(canonicalOrigin).host.toLowerCase()) {
+          let target;
+          if (req.path === '/auth/callback') {
+            target = new URL('/login', canonicalOrigin);
+          } else {
+            target = canonicalRequestUrl(req, canonicalOrigin);
+            if (!target) return res.status(400).send('Invalid request path.');
+          }
+          return res.redirect(req.path === '/auth/callback' ? 303 : 308, target.href);
+        }
+      } catch (e) { return res.status(503).send('HTTPS origin is not configured.'); }
     }
     next();
   });
@@ -122,7 +144,7 @@ function createApp({ mode, localRoutes } = {}) {
     next();
   });
   app.use((req, res, next) => {
-    if (req.method !== 'POST') return next();
+    if (req.method !== 'POST' || req.path === '/auth/callback') return next();
     let expected;
     try { expected = appOrigin(mode); } catch (e) { return res.status(503).json({ error: 'Origin aplikasi belum dikonfigurasi.' }); }
     const origin = req.get('origin');
@@ -135,6 +157,7 @@ function createApp({ mode, localRoutes } = {}) {
     next();
   });
   app.use(express.json({ limit: mode === 'cloud' ? '128kb' : '5mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 
   const staticAssets = express.static(PUBLIC, { index: false });
   app.use((req, res, next) => {
@@ -159,12 +182,13 @@ function createApp({ mode, localRoutes } = {}) {
       state, nonce, verifier,
       returnTo: safeReturnTo(req.query.returnTo, origin)
     });
-    appendCookie(res, OAUTH_COOKIE, transaction, auth.OAUTH_SECONDS);
+    appendCookie(res, OAUTH_COOKIE, transaction, auth.OAUTH_SECONDS, 'None');
     const redirectUri = origin + '/auth/callback';
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'code',
+      response_mode: 'form_post',
       scope: 'openid email profile',
       state,
       nonce,
@@ -175,10 +199,13 @@ function createApp({ mode, localRoutes } = {}) {
     res.redirect(302, 'https://accounts.google.com/o/oauth2/v2/auth?' + params);
   }));
 
-  app.get('/auth/callback', safe(mode, async (req, res) => {
+  app.post('/auth/callback', safe(mode, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('Referrer-Policy', 'no-referrer');
     const transaction = auth.readOAuthTransaction(readCookies(req)[OAUTH_COOKIE]);
     clearCookie(res, OAUTH_COOKIE);
-    if (!transaction || !auth.safeEqual(req.query.state, transaction.state) || typeof req.query.code !== 'string') {
+    const callback = req.body || {};
+    if (!transaction || !auth.safeEqual(callback.state, transaction.state) || typeof callback.code !== 'string') {
       return res.status(401).send('Login tidak dapat diverifikasi. Kembali ke /login.');
     }
     const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -189,7 +216,7 @@ function createApp({ mode, localRoutes } = {}) {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        code: req.query.code,
+        code: callback.code,
         client_id: clientId,
         client_secret: clientSecret,
         redirect_uri: origin + '/auth/callback',
@@ -213,6 +240,11 @@ function createApp({ mode, localRoutes } = {}) {
     res.set('Cache-Control', 'no-store');
     res.redirect(303, safeReturnTo(transaction.returnTo, origin));
   }));
+  app.get('/auth/callback', (req, res) => {
+    res.set('Referrer-Policy', 'no-referrer');
+    res.set('Cache-Control', 'no-store');
+    res.redirect(303, '/login');
+  });
 
   app.post('/logout', (req, res) => {
     clearCookie(res, SESSION_COOKIE);
@@ -222,6 +254,7 @@ function createApp({ mode, localRoutes } = {}) {
 
   app.get('/', requirePageSession, (req, res, next) => mode === 'cloud' ? res.redirect('/cv') : sendPrivatePage('cv.html', req, res, next));
   app.get('/cv', requirePageSession, (req, res, next) => sendPrivatePage('cv.html', req, res, next));
+  app.get('/jobs', requirePageSession, (req, res, next) => sendPrivatePage('jobs.html', req, res, next));
   app.get('/apply', requirePageSession, (req, res, next) => {
     if (mode === 'cloud') return res.status(404).send('Hanya tersedia lokal.');
     sendPrivatePage('apply.html', req, res, next);

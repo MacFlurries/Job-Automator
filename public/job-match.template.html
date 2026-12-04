@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hireflow | Cocokkan Lowongan</title>
+<link rel="icon" href="/hireflow-logo.jpg" type="image/jpeg">
+</head>
+<body>
+<!--NAV-->
+<main class="job-shell">
+ <header class="job-heading">
+  <div>
+   <h1>Cocokkan lowongan</h1>
+   <p class="hint">Tempel detail lowongan untuk melihat kecocokannya dengan CV. Data LinkedIn tidak diambil otomatis.</p>
+  </div>
+  <a class="button-link" href="/cv">Buka CV Builder</a>
+ </header>
+
+ <section class="card">
+  <h2>Nilai kecocokan</h2>
+  <p class="hint">Gunakan detail lowongan yang kamu buka sendiri. Saat menilai, teks CV dan deskripsi lowongan dikirim ke layanan skor; profil formulir tidak ikut dikirim.</p>
+  <p id="cvStatus" class="notice" role="status"></p>
+  <form id="scoreForm">
+   <div class="job-grid">
+    <label>Role target
+     <input id="role" maxlength="200" autocomplete="off" placeholder="Opsional, mis. Data Analyst">
+    </label>
+    <label>Judul lowongan
+     <input id="title" maxlength="200" required autocomplete="off" placeholder="Mis. Data Analyst">
+    </label>
+    <label>Perusahaan
+     <input id="company" maxlength="200" required autocomplete="off" placeholder="Nama perusahaan">
+    </label>
+   </div>
+   <label for="description">Deskripsi dan kualifikasi</label>
+   <textarea id="description" rows="9" maxlength="5000" required placeholder="Tempel deskripsi lowongan di sini (maksimal 5.000 karakter)."></textarea>
+   <div class="form-actions">
+    <button class="primary" id="scoreButton" type="submit">Nilai kecocokan</button>
+    <span id="scoreStatus" class="msg" role="status" aria-live="polite"></span>
+   </div>
+  </form>
+  <div id="scoreResult" class="score-result" hidden aria-live="polite">
+   <div><span class="score-label">Skor kecocokan</span><strong id="scoreValue"></strong></div>
+   <p id="scoreReason"></p>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Data untuk formulir lamaran</h2>
+  <p class="hint">Data ini tersimpan hanya di browser ini. Periksa dan lengkapi sendiri; nilai yang tidak ada di CV tidak akan ditebak. Salin tiap nilai lalu tempel secara manual di LinkedIn.</p>
+  <div id="profileFields" class="profile-grid"></div>
+  <label for="qa">Jawaban khusus / catatan</label>
+  <textarea id="qa" rows="4" placeholder="Tulis jawaban yang sudah kamu konfirmasi. Jangan masukkan data yang belum pasti."></textarea>
+  <div class="form-actions">
+   <button id="saveProfile" type="button">Simpan data</button>
+   <button class="primary" id="copyProfile" type="button">Salin ringkasan</button>
+   <span id="profileStatus" class="msg" role="status" aria-live="polite"></span>
+  </div>
+ </section>
+ <p class="disclaimer">Hireflow tidak membuka halaman LinkedIn, mengisi form secara otomatis, atau mengirim lamaran. Kamu tetap meninjau dan mengirim sendiri.</p>
+</main>
+</body>
+</html>

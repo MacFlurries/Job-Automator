@@ -161,7 +161,7 @@ function createApp({ mode, localRoutes } = {}) {
 
   const staticAssets = express.static(PUBLIC, { index: false });
   app.use((req, res, next) => {
-    if (!['.css', '.js', '.jpg'].includes(path.extname(req.path).toLowerCase())) return next();
+    if (!['.css', '.js', '.jpg', '.mjs'].includes(path.extname(req.path).toLowerCase())) return next();
     staticAssets(req, res, next);
   });
 

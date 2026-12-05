@@ -5,6 +5,7 @@ node_modules/
 data/
 public/cv.html
 public/apply.html
+public/vendor/
 server/pages/*.html
 *.bak
 *.bak2

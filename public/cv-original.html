@@ -31,6 +31,8 @@ textarea{resize:vertical;min-height:70px;line-height:1.4}
 #scriptCard details>summary{cursor:pointer;font-size:16px;font-weight:700}
 #scriptCard details[open]>summary{margin-bottom:10px}
 #scriptMsg:empty{display:none}
+#resumeImportReview{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
+#resumeImportReview pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--mute)}
 .msg{font-size:13px;margin:10px 0 0;white-space:pre-wrap}
 .msg.ok{color:var(--ok)}.msg.err{color:var(--danger)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -94,8 +96,20 @@ textarea{resize:vertical;min-height:70px;line-height:1.4}
     <button class="small danger" data-f="del">Hapus file ini</button>
     <button class="small" data-f="export">Backup semua (JSON)</button>
     <button class="small" data-f="import">Restore backup</button>
+    <button class="small primary" type="button" id="resumeImportButton">Impor PDF/DOCX</button>
     <input type="file" id="importFile" accept=".json" hidden>
+    <input type="file" id="resumeImportFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
    </div>
+   <p class="msg" id="resumeImportStatus" role="status" aria-live="polite"></p>
+   <section id="resumeImportReview" hidden>
+    <b>Pratinjau teks hasil ekstraksi</b>
+    <p class="hint" id="resumeImportSummary"></p>
+    <div class="bar">
+     <button class="small primary" type="button" id="resumeImportCreate">Buat CV baru dari hasil ini</button>
+     <button class="small" type="button" id="resumeImportCancel">Batal</button>
+    </div>
+    <details><summary>Lihat teks yang diekstrak</summary><pre id="resumeImportText"></pre></details>
+   </section>
    <div id="meta"></div>
   </section>
   <section class="card" id="scriptCard">
@@ -126,8 +140,52 @@ const TYPES=["entries","list","text","skills"];
 const FIELDS={entries:["title","sub","dates","link","bullets"],skills:["label","value"]};
 const HEAD={summary:"Summary",experience:"Work Experience",education:"Education",projects:"Projects",organization:"Organizational Experience",skills:"Skills",achievements:"Achievements"};
 const EL={experience:["Jabatan","Perusahaan"],education:["Jurusan / gelar","Institusi"],organization:["Posisi","Organisasi"],projects:["Nama proyek","Konteks proyek"]};
-const PROMPT="Kamu editor CV. Ubah CV saya agar cocok dengan lowongan di bawah.\n\nATURAN KERAS\n- Jangan mengarang pengalaman, angka, tools, atau skill yang tidak ada di CV saya. Jika perlu info baru, tulis di meta.notes, jangan ditebak.\n- Jangan menambah keyword JD yang tidak saya kuasai.\n- Teks CV pakai bahasa yang sama dengan CV asli. Format ATS: kalimat polos, mulai kata kerja aksi, satu bullet satu pencapaian, tanpa simbol aneh.\n- Balas HANYA dengan satu blok JSON (tanpa penjelasan, tanpa teks lain).\n\nFORMAT\n{\"target\":\"new\",\"name\":\"CV <Role> - <Perusahaan>\",\"role\":\"<Role>\",\"ops\":[...]}\n- target \"new\" = buat CV baru dari CV di bawah.\n- target \"current\" = ubah CV yang sedang aktif (tanpa name dan role).\n\nOPERASI (ops dijalankan berurutan, tanpa eval)\n- set: {\"op\":\"set\",\"path\":\"summary\",\"value\":\"...\"} mengganti isi field\n- append: {\"op\":\"append\",\"path\":\"experience.0.bullets\",\"value\":\"bullet baru\"} menambah di akhir\n- replace: {\"op\":\"replace\",\"path\":\"summary\",\"find\":\"teks lama\",\"value\":\"teks baru\"} mengganti sebagian isi field\n- add: {\"op\":\"add\",\"section\":\"projects\",\"path\":\"projects\",\"value\":{...}} menambah item ke section\n- remove: {\"op\":\"remove\",\"path\":\"experience.3\"} menghapus item\n- move: {\"op\":\"move\",\"path\":\"experience.2\",\"to\":0} mengubah urutan item\n- add-section: {\"op\":\"add-section\",\"id\":\"projects\",\"heading\":\"Projects\",\"type\":\"entries\",\"after\":\"experience\"}\n- remove-section: {\"op\":\"remove-section\",\"id\":\"projects\"}\n- move-section: {\"op\":\"move-section\",\"id\":\"projects\",\"after\":\"education\"}\n- size: {\"op\":\"size\",\"value\":\"10\"} mengubah ukuran teks (10, 10.5, atau 11.5)\n- sembunyikan section: {\"op\":\"set\",\"path\":\"achievements.visible\",\"value\":false}\n\nPATH\n- Bentuk: <idSection>.<nomorItem>.<field>, nomor mulai dari 0.\n- Section dan field: summary, experience|education|organization|projects.N.(title|sub|dates|link|bullets), skills.N.(label|value), achievements, meta.notes.\n- Tipe section: entries (title, sub, dates, link, bullets), list (teks per baris), text (satu paragraf), skills (label + value).\n- Nomor item mengikuti urutan di CV di bawah. Jangan menebak nomor, hitung dari CV. Jika ada langkah add-section atau remove yang menggeser nomor, hitung ulang nomor langkah berikutnya.\n- Bullets bisa berupa satu string dengan satu bullet per baris (pisah dengan \\n). Jika array ditolak, pakai string.\n- Id yang tidak boleh dipakai untuk section: name, location, phone, email, linkedin, portfolio, size, meta, v, sections.\n\nCARA KERJA\n1. Ambil 8-12 keyword dari JD, cocokkan dengan CV (sudah ada, ada tapi tidak terlihat, benar-benar kosong).\n2. Tulis ulang hanya yang perlu: summary, bullet pengalaman, urutan section, skills. Hapus bullet atau section yang tidak relevan dengan sembunyikan (visible=false), bukan menghapus, kecuali memang tidak berguna.\n3. Item yang tidak berubah tidak perlu ditulis.\n4. Untuk field yang diganti penuh, gunakan set pada seluruh isi field, bukan path dengan nomor bullet (bullets.N tidak didukung).\n5. Di meta.notes, tulis ringkas: keyword JD yang belum bisa dijawab CV, hal yang perlu saya konfirmasi, dan risiko lowongan (lokasi, izin kerja).\n\nLOWONGAN:\n<tempel JD>\n\nCV SAYA:\n<tempel hasil Backup JSON>";
+const PROMPT = String.raw`Kamu editor CV. Ubah CV saya agar cocok dengan lowongan di bawah.
 
+ATURAN KERAS
+- Jangan mengarang pengalaman, angka, tools, atau skill yang tidak ada di CV saya. Jika perlu info baru, tulis di meta.notes sebagai saran yang perlu saya verifikasi.
+- Jangan menambahkan keyword lowongan sebagai klaim kandidat kecuali ada bukti di CV.
+- Tulis dengan bahasa yang sama dengan CV. Gunakan kalimat jelas, satu pencapaian per bullet, dan format ATS sederhana.
+- Balas hanya dengan satu blok JSON tanpa penjelasan.
+
+FORMAT
+{"target":"new","name":"CV <Role> - <Perusahaan>","role":"<Role>","ops":[...]}
+- target "new" membuat file CV baru; target "current" mengubah file aktif.
+
+OPERASI
+- set: {"op":"set","path":"summary","value":"..."}
+- append: {"op":"append","path":"experience.0.bullets","value":"bullet baru"}
+- replace: {"op":"replace","path":"summary","find":"teks lama","value":"teks baru"}
+- add: {"op":"add","section":"projects","value":{"title":"...","sub":"...","dates":"","link":"","bullets":"..."}}
+- remove: {"op":"remove","path":"experience.0"}
+- move: {"op":"move","path":"experience.1","to":0}
+- add-section: {"op":"add-section","id":"research","heading":"Research","type":"text"}
+- remove-section: {"op":"remove-section","id":"research"}
+- move-section: {"op":"move-section","id":"projects","after":"experience"}
+- size: {"op":"size","value":"10.5"}
+- sembunyikan section: {"op":"set","path":"achievements.visible","value":false}
+
+PATH
+- Field profil: name, location, phone, email, linkedin, portfolio.
+- Section teks/list: <section-id>.
+- Entri: <section-id>.<nomor-item>.<field>, nomor dimulai dari 0.
+- Field entries: title, sub, dates, link, bullets. Field skills: label, value.
+- Kamu boleh memakai id section atau judul section yang terlihat. Working Experience, Work History, Experience, dan Professional Experience adalah variasi section pengalaman kerja.
+- Jika nama section ambigu, gunakan id section yang stabil. Jangan menebak index; hitung dari CV dan perbarui index setelah operasi yang mengubah urutan.
+- Untuk mengganti semua isi bullets, set seluruh string dengan satu bullet per baris; bullets.N tidak didukung.
+- Section baru gunakan type entries, skills, list, atau text. Jangan menghapus informasi yang belum pasti; sembunyikan atau minta konfirmasi.
+
+CARA KERJA
+1. Cocokkan tuntutan lowongan dengan bukti eksplisit di CV.
+2. Ubah hanya bagian yang relevan dan pertahankan fakta, angka, tools, tanggal, serta perusahaan.
+3. Taruh saran yang tidak didukung CV di meta.notes sebagai hal yang perlu konfirmasi; jangan menuliskannya sebagai pengalaman kandidat.
+4. Di meta.notes, catat kata kunci yang belum terbukti dan pertanyaan penting untuk saya.
+
+LOWONGAN:
+<tempel JD>
+
+CV SAYA:
+<tempel hasil Backup JSON>`;const SECTION_GUIDANCE="\n\nSECTION REFERENCE\nGunakan id section, atau judul section yang terlihat di CV. Working Experience, Work History, Experience, dan Professional Experience merujuk ke section yang sama. Jika judul tidak jelas atau ambigu, gunakan id section yang tertera di editor.";
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -188,20 +246,26 @@ function resolve(st,path){
   if(p.length!==1)throw new Error(`path ${path} tidak valid`);
   return{kind:"line",get:()=>d[id],set:v=>{d[id]=v}};
  }
- const sec=d.sections.find(s=>s.id===id);
+ const sec=window.CvImport?window.CvImport.findSection(d.sections,id):d.sections.find(s=>s.id===id);
  if(!sec)throw new Error(`section "${id}" tidak ditemukan`);
- if(p.length===1)return{sec,whole:true,kind:sec.type==="list"?"multi":sec.type==="text"?"line":"array",get:()=>d[id],set:v=>{d[id]=v}};
+ const key=sec.id;
+ if(p.length===1)return{sec,whole:true,kind:sec.type==="list"?"multi":sec.type==="text"?"line":"array",get:()=>d[key],set:v=>{d[key]=v}};
  if(p.length===2&&p[1]==="visible")return{kind:"bool",get:()=>sec.visible,set:v=>{sec.visible=v}};
  if(p.length===2&&p[1]==="heading")return{kind:"line",get:()=>sec.heading,set:v=>{sec.heading=v}};
  if(sec.type!=="entries"&&sec.type!=="skills")throw new Error(`section "${id}" bertipe ${sec.type} dan tidak punya item bernomor`);
- const arr=d[id],i=Number(p[1]);
- if(!/^\d+$/.test(p[1])||!arr[i])throw new Error(`item ${id}.${p[1]} tidak ada (section ${id} punya ${arr.length} item, nomor mulai dari 0)`);
+ const arr=d[key],i=Number(p[1]);
+ if(!/^\d+$/.test(p[1])||!arr[i])throw new Error(`item ${key}.${p[1]} tidak ada (section ${key} punya ${arr.length} item, nomor mulai dari 0)`);
  if(p.length===2)return{item:true,arr,i,sec};
- if(p.length>3||!FIELDS[sec.type].includes(p[2]))throw new Error(`field "${p.slice(2).join(".")}" tidak valid untuk ${id} (pakai ${FIELDS[sec.type].join("|")})`);
+ if(p.length>3||!FIELDS[sec.type].includes(p[2]))throw new Error(`field "${p.slice(2).join(".")}" tidak valid untuk ${key} (pakai ${FIELDS[sec.type].join("|")})`);
  const f=p[2];
  return{kind:f==="bullets"?"multi":f==="value"?"skillv":"line",get:()=>arr[i][f],set:v=>{arr[i][f]=v}};
 }
-const secIdx=(d,id)=>{const i=d.sections.findIndex(s=>s.id===id);if(i<0)throw new Error(`section "${id}" tidak ditemukan`);return i};
+const secIdx=(d,id)=>{
+ const sec=window.CvImport?window.CvImport.findSection(d.sections,id):d.sections.find(s=>s.id===id);
+ const i=sec?d.sections.indexOf(sec):-1;
+ if(i<0)throw new Error(`section "${id}" tidak ditemukan`);
+ return i;
+};
 const OPS={
  set(st,o){
   if(!("value" in o))throw new Error("value wajib ada");
@@ -215,7 +279,7 @@ const OPS={
   if(!("value" in o))throw new Error("value wajib ada");
   const r=resolve(st,o.path);
   if(r.kind==="array"){
-   const a=st.d[o.path.split(".")[0]];
+   const a=st.d[r.sec.id];
    (Array.isArray(o.value)?o.value:[o.value]).forEach(x=>a.push(mkItem(r.sec.type,x)));return;
   }
   if(r.item||r.kind==="bool")throw new Error("append hanya untuk field teks atau section");
@@ -232,9 +296,9 @@ const OPS={
   r.set(norm[r.kind](c.split(f).join(String(t))));
  },
  add(st,o){
-  const id=o.section||String(o.path||"").split(".")[0],sec=st.d.sections[secIdx(st.d,id)];
+  const id=o.section||String(o.path||"").split(".")[0],sec=st.d.sections[secIdx(st.d,id)],key=sec.id;
   if(sec.type!=="entries"&&sec.type!=="skills")throw new Error(`section "${id}" bertipe ${sec.type}, tidak bisa ditambah item`);
-  const it=mkItem(sec.type,o.value),a=st.d[id];
+  const it=mkItem(sec.type,o.value),a=st.d[key];
   if(Number.isInteger(o.index)&&o.index>=0&&o.index<=a.length)a.splice(o.index,0,it);else a.push(it);
  },
  remove(st,o){
@@ -260,7 +324,7 @@ const OPS={
   d[id]=(type==="entries"||type==="skills")?[]:"";
  },
  "remove-section"(st,o){
-  const i=secIdx(st.d,o.id);st.d.sections.splice(i,1);delete st.d[o.id];
+  const i=secIdx(st.d,o.id),id=st.d.sections[i].id;st.d.sections.splice(i,1);delete st.d[id];
  },
  "move-section"(st,o){
   const d=st.d,i=secIdx(d,o.id),[s]=d.sections.splice(i,1);
@@ -478,12 +542,18 @@ async function copyText(t){
  }
 }
 $("#copyPrompt").addEventListener("click",async()=>{
- msg(await copyText(PROMPT)?"Prompt template disalin. Isi bagian LOWONGAN dan CV SAYA, lalu kirim ke AI.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
+ msg(await copyText(PROMPT+SECTION_GUIDANCE)?"Prompt template disalin. Isi bagian LOWONGAN dan CV SAYA, lalu kirim ke AI.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
 });
 $("#copyPromptCv").addEventListener("click",async()=>{
- const full=PROMPT.replace("<tempel hasil Backup JSON>",()=>JSON.stringify(cur().data));
+ const full=PROMPT.replace("<tempel hasil Backup JSON>",()=>JSON.stringify(cur().data))+SECTION_GUIDANCE;
  msg(await copyText(full)?"Prompt + data CV file ini disalin. Tinggal tempel JD di bagian LOWONGAN.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
 });
+window.cvImportNewFile=(name,data)=>{
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Hasil impor CV tidak valid.");
+ const file=mk(name,migrate(data),data.role||"");
+ DB.files.push(file);DB.active=file.id;save();buildAll();
+ return file.id;
+};
 buildAll();
 </script>
 <script src="cv-bridge.js"></script>

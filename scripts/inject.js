@@ -3,6 +3,16 @@ const fs = require('fs'), path = require('path');
 const pub = f => path.join(__dirname, '../public', f);
 const pages = path.join(__dirname, '../server/pages');
 const cloud = process.env.DEPLOY_MODE === 'cloud' || !!process.env.VERCEL;
+const vendor = path.join(pub('vendor'));
+fs.mkdirSync(vendor, { recursive: true });
+[
+  ['pdfjs-dist/legacy/build/pdf.mjs', 'pdf.mjs'],
+  ['pdfjs-dist/legacy/build/pdf.worker.mjs', 'pdf.worker.mjs'],
+  ['mammoth/mammoth.browser.min.js', 'mammoth.browser.min.js']
+].forEach(([source, destination]) => fs.copyFileSync(
+  require.resolve(source),
+  path.join(vendor, destination)
+));
 const src = fs.readFileSync(pub('cv-original.html'), 'utf8')
   .replace(/<nav class="topnav">[\s\S]*?<\/nav>/, '');
 const nav = on => `<nav class="topnav"><a class="brand" href="/cv"><img src="/hireflow-logo.jpg" alt=""><span>Hireflow</span></a><a href="/cv"${on === 'cv' ? ' class="on" aria-current="page"' : ''}>CV Builder</a><a href="/jobs"${on === 'jobs' ? ' class="on" aria-current="page"' : ''}>Cocokkan Lowongan</a>${cloud ? '' : `<a href="/apply"${on === 'apply' ? ' class="on" aria-current="page"' : ''}>Easy Apply</a>`}</nav>`;
@@ -10,7 +20,7 @@ const nav = on => `<nav class="topnav"><a class="brand" href="/cv"><img src="/hi
 const cv = src
   .replace('</style>', () => '</style>\n<link rel="stylesheet" href="nav.css">')
   .replace(/<body[^>]*>/, m => m + '\n' + nav('cv'))
-  .replace('</body>', () => '<script src="cv-bridge.js"></script>\n</body>');
+  .replace('</body>', () => '<script src="/vendor/mammoth.browser.min.js"></script>\n<script src="cv-import.js"></script>\n<script src="cv-bridge.js"></script>\n</body>');
 fs.mkdirSync(pages, { recursive: true });
 fs.writeFileSync(path.join(pages, 'cv.html'), cv);
 

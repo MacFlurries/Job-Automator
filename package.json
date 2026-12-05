@@ -10,7 +10,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
+    "dotenv": "^18.0.10",
     "express": "^4.19.2",
     "jose": "^5.10.0",
     "mammoth": "^1.13.0",

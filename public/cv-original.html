@@ -53,6 +53,11 @@ textarea{resize:vertical;min-height:70px;line-height:1.4}
 #cv{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:14mm 16mm;box-shadow:0 2px 14px rgba(0,0,0,.12);font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.38;color:#000}
 #cv h1{font-size:20pt;margin:0 0 4px;text-align:center}
 #cv .contact{text-align:center;font-size:9.5pt;margin-bottom:8px}
+#cv .cv-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+#cv .cv-identity{flex:1;min-width:0}
+#cv .cv-photo{width:28mm;height:34mm;object-fit:cover;border-radius:3px;flex:none}
+#cv .cv-header.has-photo h1,#cv .cv-header.has-photo .contact{text-align:left}
+#cv .cv-header.has-photo .contact{overflow-wrap:anywhere}
 #cv h2{font-size:11pt;margin:12px 0 5px;padding-bottom:2px;border-bottom:1.2px solid #000;text-transform:uppercase}
 #cv .row{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
 #cv .sub{font-style:italic}
@@ -134,7 +139,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.4}
 
 <script>
 const KEY="ats-cv-v2";
-const TOP=["name","location","phone","email","linkedin","portfolio"];
+const TOP=["name","location","phone","email","linkedin","portfolio","photo"];
 const RESERVED=[...TOP,"size","meta","v","sections"];
 const TYPES=["entries","list","text","skills"];
 const FIELDS={entries:["title","sub","dates","link","bullets"],skills:["label","value"]};
@@ -202,6 +207,7 @@ function migrate(d){
   if(d[s.id]===undefined)d[s.id]=(s.type==="entries"||s.type==="skills")?[]:"";
  });
  TOP.forEach(k=>{if(typeof d[k]!=="string")d[k]=""});
+ if(d.photo&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo))d.photo="";
  d.size=d.size||"10.5";d.v=3;return d;
 }
 const BLANK=()=>migrate({size:"10.5"});
@@ -369,6 +375,32 @@ function fld(label,path,val,o={}){
   :`<input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="${esc(o.ph||"")}">`;
  return `<div><label for="${id}">${label}</label>${tag}</div>`;
 }
+function safePhoto(){
+ return typeof S.photo==="string"&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(S.photo)?S.photo:"";
+}
+async function encodePhoto(file){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Pilih foto JPG, PNG, atau WebP.");
+ if(file.size>5*1024*1024)throw new Error("Ukuran foto maksimal 5 MB.");
+ const bitmap=await createImageBitmap(file),maxWidth=560,maxHeight=680;
+ let scale=Math.min(1,maxWidth/bitmap.width,maxHeight/bitmap.height),quality=.82,blob=null;
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+ if(!ctx){bitmap.close();throw new Error("Browser tidak mendukung pemrosesan foto.");}
+ for(let i=0;i<6;i++){
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+  if(blob&&blob.size<=180*1024)break;
+  if(quality>.56)quality-=.1;else scale*=.8;
+ }
+ bitmap.close();
+ if(!blob||blob.size>220*1024)throw new Error("Foto tidak bisa diperkecil ke ukuran yang aman. Coba foto lain.");
+ return await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(new Error("Gagal membaca hasil foto."));
+  reader.readAsDataURL(blob);
+ });
+}
 function buildFiles(){
  $("#fileList").innerHTML=DB.files.map(f=>`<button class="file ${f.id===DB.active?"active":""}" data-open="${f.id}">
   <span><b>${esc(f.name||"Tanpa nama")}</b><small>${esc(f.role||"Role belum diisi")} - ${fmt(f.updated)}</small></span>${f.id===DB.active?"<em>Dibuka</em>":""}</button>`).join("");
@@ -381,6 +413,10 @@ function buildMeta(){
 }
 function buildForm(){
  let h=`<section class="card"><h2>Data diri</h2><p class="hint">Tampil di bagian atas CV.</p>
+ <div class="entry"><div class="entry-head"><b>Foto CV (opsional)</b><button class="small danger" type="button" data-photo-remove ${safePhoto()?"":"disabled"}>Hapus foto</button></div>
+ <div class="bar">${safePhoto()?`<img src="${esc(safePhoto())}" alt="Pratinjau foto CV" class="cv-photo">`:""}
+ <div><label for="cvPhoto">Pilih foto</label><input id="cvPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+ <small class="hint">Diletakkan di kiri atas CV. Diperkecil dan disimpan hanya di browser ini.</small><p class="msg" id="photoMsg" role="status" aria-live="polite"></p></div></div></div>
  ${fld("Nama lengkap","name",S.name)}
  <div class="two">${fld("Telepon","phone",S.phone)}${fld("Email","email",S.email)}</div>
  ${fld("Kota, negara","location",S.location)}
@@ -425,7 +461,8 @@ function bullets(t){
 }
 function buildCV(){
  const contact=[S.location,S.phone,S.email,S.linkedin,S.portfolio].filter(Boolean).map(esc).join(" | ");
- let h=`<h1>${esc(S.name)||"Nama kamu"}</h1><div class="contact">${contact}</div>`;
+ const photo=safePhoto();
+ let h=`<div class="cv-header ${photo?"has-photo":""}">${photo?`<img src="${esc(photo)}" alt="" class="cv-photo">`:""}<div class="cv-identity"><h1>${esc(S.name)||"Nama kamu"}</h1><div class="contact">${contact}</div></div></div>`;
  S.sections.forEach(s=>{
   if(!s.visible)return;
   const v=S[s.id];let b="";
@@ -449,10 +486,28 @@ $("#content").addEventListener("input",e=>{
  if(/\.title$|\.label$/.test(p)){const h=e.target.closest(".entry")?.querySelector(".entry-head b");if(h)h.textContent=e.target.value||"Entri baru"}
 });
 $("#content").addEventListener("change",e=>{
+ if(e.target.id==="cvPhoto"){
+  const input=e.target,file=input.files&&input.files[0];
+  if(!file)return;
+  const message=$("#photoMsg");
+  message.textContent="Memproses foto...";
+  message.className="msg";
+  encodePhoto(file).then(photo=>{
+   S.photo=photo;save();buildForm();buildCV();
+   $("#photoMsg").textContent="Foto tersimpan lokal dan sudah tampil di pratinjau CV.";
+  }).catch(error=>{
+   message.textContent=error.message||"Gagal memproses foto.";
+   message.className="msg err";
+   input.value="";
+  });
+  return;
+ }
  const id=e.target.dataset.vis;if(!id)return;
  S.sections.find(s=>s.id===id).visible=e.target.checked;save();buildCV();
 });
 $("#content").addEventListener("click",e=>{
+ const removePhoto=e.target.closest("[data-photo-remove]");
+ if(removePhoto){S.photo="";save();buildForm();buildCV();return}
  const sb=e.target.closest("[data-sact]");
  if(sb){
   const i=S.sections.findIndex(s=>s.id===sb.dataset.id),j=sb.dataset.sact==="up"?i-1:i+1;
@@ -545,7 +600,8 @@ $("#copyPrompt").addEventListener("click",async()=>{
  msg(await copyText(PROMPT+SECTION_GUIDANCE)?"Prompt template disalin. Isi bagian LOWONGAN dan CV SAYA, lalu kirim ke AI.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
 });
 $("#copyPromptCv").addEventListener("click",async()=>{
- const full=PROMPT.replace("<tempel hasil Backup JSON>",()=>JSON.stringify(cur().data))+SECTION_GUIDANCE;
+ const promptData=clone(cur().data);delete promptData.photo;
+ const full=PROMPT.replace("<tempel hasil Backup JSON>",()=>JSON.stringify(promptData))+SECTION_GUIDANCE;
  msg(await copyText(full)?"Prompt + data CV file ini disalin. Tinggal tempel JD di bagian LOWONGAN.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
 });
 window.cvImportNewFile=(name,data)=>{

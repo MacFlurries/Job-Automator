@@ -12,7 +12,7 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "jose": "^5.10.0",
+    "jose": "^6.2.19",
     "mammoth": "^1.13.0",
     "pdfjs-dist": "^4.10.38"
   },

@@ -1,166 +1,738 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hireflow | CV Builder</title>
-<link rel="icon" href="/hireflow-logo.jpg" type="image/jpeg">
-<style>
-:root{--bg:#f4f7fb;--panel:#fff;--ink:#172334;--mute:#617084;--line:#dbe3ec;--accent:#245fe5;--soft:#edf3ff;--danger:#b3261e;--ok:#087a55}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(16px,3vw,32px);background:var(--panel);border-bottom:1px solid var(--line)}
-header h1{font-size:20px;letter-spacing:-.025em;margin:0}
-header small{color:var(--mute);display:block;font-size:12px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button,select{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.danger{color:var(--danger)}
-button.small{padding:4px 9px;font-size:12px}
-button:disabled{opacity:.5;cursor:not-allowed}
-button:disabled:hover{border-color:var(--line)}
-:focus-visible{outline:3px solid #9db6ff;outline-offset:1px}
-main{max-width:1900px;margin:0 auto;display:grid;grid-template-columns:minmax(360px,520px) minmax(0,1fr);gap:clamp(16px,2vw,28px);padding:clamp(16px,2vw,28px);align-items:start}
-#form,#content{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(23,35,52,.035)}
-.card h2{font-size:16px;margin:0 0 4px}
-.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
-label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
-input,textarea{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
-textarea{resize:vertical;min-height:70px;line-height:1.4}
-#script{min-height:150px;max-height:360px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
-#scriptCard details>summary{cursor:pointer;font-size:16px;font-weight:700}
-#scriptCard details[open]>summary{margin-bottom:10px}
-#scriptMsg:empty{display:none}
-#resumeImportReview{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
-#resumeImportReview pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--mute)}
-.msg{font-size:13px;margin:10px 0 0;white-space:pre-wrap}
-.msg.ok{color:var(--ok)}.msg.err{color:var(--danger)}
-.banner{position:sticky;top:64px;z-index:4;margin:0;padding:10px clamp(16px,3vw,32px);background:#fff;border-bottom:1px solid var(--line);font-weight:600}
-.banner[hidden]{display:none}
-.more{margin-top:10px}
-.more summary{cursor:pointer;font-size:13px;color:var(--mute)}
-.more .bar{margin-top:8px}
-.sec>summary{cursor:pointer;font-weight:700}
-.sec>summary h2{display:inline;margin:0}
-.sec[open]>summary{margin-bottom:10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.entry{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:#fafbfc}
-.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.entry-head b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.entry-head div{display:flex;gap:4px}
-.add{margin-top:12px;width:100%;border-style:dashed;color:var(--accent)}
-.file{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin-top:6px;padding:10px 12px}
-.file.active{background:var(--soft);border-color:var(--accent)}
-.file span{display:block;min-width:0}
-.file b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.file small{color:var(--mute);font-size:12px}
-.file em{font-style:normal;font-size:11px;color:var(--accent);font-weight:600}
-#fileBtns{margin-top:12px}
-#meta{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-#previewWrap{min-width:0;overflow:auto;position:sticky;top:72px;max-height:calc(100vh - 88px)}
-#cv{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:14mm 16mm;box-shadow:0 2px 14px rgba(0,0,0,.12);font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.38;color:#000}
-#cv h1{font-size:20pt;margin:0 0 4px;text-align:center}
-#cv .contact{text-align:center;font-size:9.5pt;margin-bottom:8px}
-#cv .cv-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
-#cv .cv-identity{flex:1;min-width:0}
-#cv .cv-photo{width:28mm;height:34mm;object-fit:cover;border-radius:3px;flex:none}
-#cv .cv-header.has-photo h1,#cv .cv-header.has-photo .contact{text-align:left}
-#cv .cv-header.has-photo .contact{overflow-wrap:anywhere}
-#cv h2{font-size:11pt;margin:12px 0 5px;padding-bottom:2px;border-bottom:1.2px solid #000;text-transform:uppercase}
-#cv .row{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
-#cv .sub{font-style:italic}
-#cv .link{font-size:9.5pt}
-#cv ul{margin:3px 0 0;padding-left:18px}
-#cv p{margin:0}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#previewWrap{position:static;max-height:none}}
-@media(max-width:820px){#cv{width:100%;min-height:0;padding:10mm}}
-@media(max-width:520px){header .bar{width:100%;justify-content:space-between}header .bar label{flex:1}main{padding:12px}.card{padding:14px}.two{grid-template-columns:1fr}}
-@media print{
- @page{size:A4;margin:12mm}
- body{background:#fff}
- header,#form,.topnav,.banner{display:none!important}
- main{display:block;padding:0}
- #previewWrap{position:static;max-height:none;overflow:visible}
- #cv{box-shadow:none;width:auto;min-height:0;padding:0;margin:0}
-}
-</style>
-<link rel="stylesheet" href="nav.css">
-</head>
-<body>
-<nav class="topnav"><a class="brand" href="/cv"><img src="/hireflow-logo.jpg" alt=""><span>Hireflow</span></a><a href="/cv" class="on" aria-current="page">CV Builder</a><a href="/jobs">Cocokkan Lowongan</a><a href="/apply">Easy Apply</a></nav>
-<header>
- <div><h1>CV Builder</h1><small>Buat, sesuaikan, dan ekspor CV kamu. Perubahan tersimpan otomatis di browser ini.</small></div>
- <div class="bar">
-  <label style="margin:0;font-weight:500">Ukuran teks
-   <select id="size"><option value="10">Kecil</option><option value="10.5">Sedang</option><option value="11.5">Besar</option></select>
-  </label>
-  <button class="primary" id="print">Download PDF</button>
- </div>
-</header>
-<p id="appMsg" class="msg banner" role="status" aria-live="polite" hidden></p>
-<main>
- <div id="form">
-  <section class="card" id="filesCard">
-   <h2>File CV saya</h2>
-   <p class="hint">Satu file untuk satu role tujuan. Klik file untuk membukanya.</p>
-   <div id="fileList"></div>
-   <div class="bar" id="fileBtns">
-    <button class="small primary" type="button" id="resumeImportButton">Impor PDF/DOCX</button>
-    <button class="small" data-f="new">File baru (kosong)</button>
-    <button class="small" data-f="dup">Duplikat file ini</button>
-   </div>
-   <details class="more"><summary>Backup &amp; kelola file</summary>
-    <div class="bar">
-     <button class="small" data-f="export">Backup semua (JSON)</button>
-     <button class="small" data-f="import">Restore backup</button>
-     <button class="small danger" data-f="del">Hapus file ini</button>
-    </div>
-   </details>
-    <input type="file" id="importFile" accept=".json" hidden>
-    <input type="file" id="resumeImportFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
-   <p class="msg" id="resumeImportStatus" role="status" aria-live="polite"></p>
-   <section id="resumeImportReview" hidden>
-    <b>Pratinjau teks hasil ekstraksi</b>
-    <p class="hint" id="resumeImportSummary"></p>
-    <div class="bar">
-     <button class="small primary" type="button" id="resumeImportCreate">Buat CV baru dari hasil ini</button>
-     <button class="small" type="button" id="resumeImportCancel">Batal</button>
-    </div>
-    <details><summary>Lihat teks yang diekstrak</summary><pre id="resumeImportText"></pre></details>
-   </section>
-   <div id="meta"></div>
-  </section>
-  <section class="card" id="scriptCard">
-   <details>
-    <summary>Script perubahan (lanjutan)</summary>
-    <p class="hint">Tempel JSON dari AI untuk mengubah CV otomatis. Periksa dulu sebelum diterapkan; perubahan bisa di-undo.</p>
-    <textarea id="script" spellcheck="false" placeholder='{"target":"new","name":"CV Data Engineer - Perusahaan","role":"Data Engineer","ops":[{"op":"set","path":"summary","value":"..."}]}'></textarea>
-    <div class="bar" style="margin-top:10px">
-     <button class="primary" id="apply">Terapkan</button>
-     <button id="check">Cek saja</button>
-     <button id="undo">Undo</button>
-     <button id="copyPrompt">Salin prompt template</button>
-     <button id="copyPromptCv" title="Prompt yang sudah berisi data CV file yang sedang dibuka">Salin prompt + CV ini</button>
-    </div>
-   </details>
-   <p class="msg" id="scriptMsg" role="status"></p>
-  </section>
-  <div id="content"></div>
- </div>
- <div id="previewWrap"><div id="cv"></div></div>
-</main>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hireflow | CV Builder</title>
+    <link rel="icon" href="/hireflow-logo.jpg" type="image/jpeg" />
+    <style>
+      :root {
+        --bg: #f3f6fb;
+        --panel: #fff;
+        --ink: #14213a;
+        --mute: #5d6b82;
+        --line: #dde4ee;
+        --accent: #2159e0;
+        --accent-d: #1747b8;
+        --soft: #eaf1ff;
+        --danger: #b3261e;
+        --ok: #087a55;
+        --radius: 14px;
+        --shadow:
+          0 1px 2px rgba(20, 33, 58, 0.05), 0 4px 14px rgba(20, 33, 58, 0.05);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px clamp(16px, 3vw, 32px);
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        font-size: 20px;
+        letter-spacing: -0.025em;
+        margin: 0;
+      }
+      header small {
+        color: var(--mute);
+        display: block;
+        font-size: 12px;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        font: inherit;
+        font-size: 14px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s,
+          box-shadow 0.15s,
+          transform 0.05s;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #fafcff;
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(33, 89, 224, 0.3);
+      }
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-d);
+        border-color: var(--accent-d);
+      }
+      button.danger {
+        color: var(--danger);
+      }
+      button.danger:hover:not(:disabled) {
+        border-color: var(--danger);
+        background: #fff7f6;
+      }
+      button.small {
+        padding: 5px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      button[aria-busy="true"] {
+        position: relative;
+        color: transparent !important;
+        pointer-events: none;
+      }
+      button[aria-busy="true"]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #fff;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      button:not(.primary)[aria-busy="true"]::after {
+        border-color: var(--accent);
+        border-top-color: transparent;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      :focus-visible {
+        outline: 3px solid #9db6ff;
+        outline-offset: 2px;
+      }
+      main {
+        max-width: 1900px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(360px, 520px) minmax(0, 1fr);
+        gap: clamp(16px, 2vw, 28px);
+        padding: clamp(16px, 2vw, 28px);
+        align-items: start;
+      }
+      #form,
+      #content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .card h2 {
+        font-size: 16px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+      }
+      .hint {
+        color: var(--mute);
+        font-size: 13px;
+        margin: 0 0 12px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 10px 0 4px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        font: inherit;
+        font-size: 14px;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--ink);
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      input:hover,
+      textarea:hover {
+        border-color: #c4cfdf;
+      }
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(33, 89, 224, 0.15);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+        line-height: 1.4;
+      }
+      #script {
+        min-height: 150px;
+        max-height: 360px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 13px;
+      }
+      #scriptCard details > summary {
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      #scriptCard details[open] > summary {
+        margin-bottom: 10px;
+      }
+      #scriptMsg:empty {
+        display: none;
+      }
+      #resumeImportReview {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fafbfd;
+      }
+      #resumeImportReview pre {
+        max-height: 240px;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .msg {
+        font-size: 13px;
+        margin: 10px 0 0;
+        white-space: pre-wrap;
+      }
+      .msg.ok {
+        color: var(--ok);
+      }
+      .msg.err {
+        color: var(--danger);
+      }
+      .msg:empty {
+        display: none;
+      }
+      .banner {
+        position: sticky;
+        top: 64px;
+        z-index: 4;
+        margin: 0;
+        padding: 10px clamp(16px, 3vw, 32px);
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+        border-left: 4px solid var(--accent);
+      }
+      .banner.ok {
+        border-left-color: var(--ok);
+        background: #f2fbf7;
+      }
+      .banner.err {
+        border-left-color: var(--danger);
+        background: #fff5f4;
+      }
+      .banner[hidden] {
+        display: none;
+      }
+      .more {
+        margin-top: 12px;
+      }
+      .more summary {
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--mute);
+        font-weight: 600;
+        padding: 4px 0;
+      }
+      .more summary:hover {
+        color: var(--accent);
+      }
+      .more .bar {
+        margin-top: 8px;
+      }
+      summary {
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .sec > summary {
+        cursor: pointer;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .sec > summary::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid var(--mute);
+        border-bottom: 2px solid var(--mute);
+        transform: rotate(45deg);
+        transition: transform 0.15s;
+        margin-right: 4px;
+      }
+      .sec[open] > summary::after {
+        transform: rotate(225deg);
+      }
+      .sec > summary h2 {
+        display: inline;
+        margin: 0;
+      }
+      .sec[open] > summary {
+        margin-bottom: 10px;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .entry {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin-top: 12px;
+        background: #fafbfd;
+      }
+      .entry-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .entry-head b {
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .entry-head div {
+        display: flex;
+        gap: 4px;
+      }
+      .add {
+        margin-top: 12px;
+        width: 100%;
+        border-style: dashed;
+        color: var(--accent);
+        background: transparent;
+      }
+      .file {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        text-align: left;
+        margin-top: 6px;
+        padding: 10px 12px;
+        border-left: 3px solid transparent;
+      }
+      .file.active {
+        background: var(--soft);
+        border-color: var(--accent);
+      }
+      .file span {
+        display: block;
+        min-width: 0;
+      }
+      .file b {
+        display: block;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .file small {
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .file em {
+        font-style: normal;
+        font-size: 11px;
+        color: var(--accent);
+        font-weight: 600;
+        background: #fff;
+        padding: 2px 8px;
+        border-radius: 99px;
+      }
+      #fileBtns {
+        margin-top: 12px;
+      }
+      #meta {
+        margin-top: 10px;
+        padding-top: 6px;
+        border-top: 1px solid var(--line);
+      }
+      #previewWrap {
+        min-width: 0;
+        overflow: auto;
+        position: sticky;
+        top: 72px;
+        max-height: calc(100vh - 88px);
+      }
+      #cv {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto;
+        background: #fff;
+        padding: 14mm 16mm;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.12);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.38;
+        color: #000;
+      }
+      #cv h1 {
+        font-size: 20pt;
+        margin: 0 0 4px;
+        text-align: center;
+      }
+      #cv .contact {
+        text-align: center;
+        font-size: 9.5pt;
+        margin-bottom: 8px;
+      }
+      #cv .cv-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      #cv .cv-identity {
+        flex: 1;
+        min-width: 0;
+      }
+      #cv .cv-photo {
+        width: 28mm;
+        height: 34mm;
+        object-fit: cover;
+        border-radius: 3px;
+        flex: none;
+      }
+      #cv .cv-header.has-photo h1,
+      #cv .cv-header.has-photo .contact {
+        text-align: left;
+      }
+      #cv .cv-header.has-photo .contact {
+        overflow-wrap: anywhere;
+      }
+      #cv h2 {
+        font-size: 11pt;
+        margin: 12px 0 5px;
+        padding-bottom: 2px;
+        border-bottom: 1.2px solid #000;
+        text-transform: uppercase;
+      }
+      #cv .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 6px;
+      }
+      #cv .sub {
+        font-style: italic;
+      }
+      #cv .link {
+        font-size: 9.5pt;
+      }
+      #cv ul {
+        margin: 3px 0 0;
+        padding-left: 18px;
+      }
+      #cv p {
+        margin: 0;
+      }
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #previewWrap {
+          position: static;
+          max-height: none;
+        }
+      }
+      @media (max-width: 820px) {
+        #cv {
+          width: 100%;
+          min-height: 0;
+          padding: 10mm;
+        }
+      }
+      @media (max-width: 520px) {
+        header .bar {
+          width: 100%;
+          justify-content: space-between;
+        }
+        header .bar label {
+          flex: 1;
+        }
+        main {
+          padding: 12px;
+        }
+        .card {
+          padding: 14px;
+        }
+        .two {
+          grid-template-columns: 1fr;
+        }
+        button {
+          min-height: 40px;
+        }
+        button.small {
+          min-height: 34px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 12mm;
+        }
+        body {
+          background: #fff;
+        }
+        header,
+        #form,
+        .topnav,
+        .banner {
+          display: none !important;
+        }
+        main {
+          display: block;
+          padding: 0;
+        }
+        #previewWrap {
+          position: static;
+          max-height: none;
+          overflow: visible;
+        }
+        #cv {
+          box-shadow: none;
+          width: auto;
+          min-height: 0;
+          padding: 0;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topnav">
+      <a class="brand" href="/cv"
+        ><img src="/hireflow-logo.jpg" alt="" /><span>Hireflow</span></a
+      ><a href="/cv" class="on" aria-current="page">CV Builder</a
+      ><a href="/jobs">Cocokkan Lowongan</a><a href="/apply">Easy Apply</a>
+    </nav>
+    <header>
+      <div>
+        <h1>CV Builder</h1>
+        <small
+          >Buat, sesuaikan, dan ekspor CV kamu. Perubahan tersimpan otomatis di
+          browser ini.</small
+        >
+      </div>
+      <div class="bar">
+        <label style="margin: 0; font-weight: 500"
+          >Ukuran teks
+          <select id="size">
+            <option value="10">Kecil</option>
+            <option value="10.5">Sedang</option>
+            <option value="11.5">Besar</option>
+          </select>
+        </label>
+        <button class="primary" id="print">Download PDF</button>
+      </div>
+    </header>
+    <p
+      id="appMsg"
+      class="msg banner"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></p>
+    <main>
+      <div id="form">
+        <section class="card" id="filesCard">
+          <h2>File CV saya</h2>
+          <p class="hint">
+            Satu file untuk satu role tujuan. Klik file untuk membukanya.
+          </p>
+          <div id="fileList"></div>
+          <div class="bar" id="fileBtns">
+            <button class="small primary" type="button" id="resumeImportButton">
+              Impor PDF/DOCX
+            </button>
+            <button class="small" data-f="new">File baru (kosong)</button>
+            <button class="small" data-f="dup">Duplikat file ini</button>
+          </div>
+          <details class="more">
+            <summary>Backup &amp; kelola file</summary>
+            <div class="bar">
+              <button class="small" data-f="export">Backup semua (JSON)</button>
+              <button class="small" data-f="import">Restore backup</button>
+              <button class="small danger" data-f="del">Hapus file ini</button>
+            </div>
+          </details>
+          <input type="file" id="importFile" accept=".json" hidden />
+          <input
+            type="file"
+            id="resumeImportFile"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            hidden
+          />
+          <p
+            class="msg"
+            id="resumeImportStatus"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <section id="resumeImportReview" hidden>
+            <b>Pratinjau teks hasil ekstraksi</b>
+            <p class="hint" id="resumeImportSummary"></p>
+            <div class="bar">
+              <button
+                class="small primary"
+                type="button"
+                id="resumeImportCreate"
+              >
+                Buat CV baru dari hasil ini
+              </button>
+              <button class="small" type="button" id="resumeImportCancel">
+                Batal
+              </button>
+            </div>
+            <details>
+              <summary>Lihat teks yang diekstrak</summary>
+              <pre id="resumeImportText"></pre>
+            </details>
+          </section>
+          <div id="meta"></div>
+        </section>
+        <section class="card" id="scriptCard">
+          <details>
+            <summary>Script perubahan (lanjutan)</summary>
+            <p class="hint">
+              Tempel JSON dari AI untuk mengubah CV otomatis. Periksa dulu
+              sebelum diterapkan; perubahan bisa di-undo.
+            </p>
+            <textarea
+              id="script"
+              spellcheck="false"
+              placeholder='{"target":"new","name":"CV Data Engineer - Perusahaan","role":"Data Engineer","ops":[{"op":"set","path":"summary","value":"..."}]}'
+            ></textarea>
+            <div class="bar" style="margin-top: 10px">
+              <button class="primary" id="apply">Terapkan</button>
+              <button id="check">Cek saja</button>
+              <button id="undo">Undo</button>
+              <button id="copyPrompt">Salin prompt template</button>
+              <button
+                id="copyPromptCv"
+                title="Prompt yang sudah berisi data CV file yang sedang dibuka"
+              >
+                Salin prompt + CV ini
+              </button>
+            </div>
+          </details>
+          <p class="msg" id="scriptMsg" role="status"></p>
+        </section>
+        <div id="content"></div>
+      </div>
+      <div id="previewWrap"><div id="cv"></div></div>
+    </main>
 
-<script>
-const KEY="ats-cv-v2";
-const TOP=["name","location","phone","email","linkedin","portfolio","photo"];
-const RESERVED=[...TOP,"size","meta","v","sections"];
-const TYPES=["entries","list","text","skills"];
-const FIELDS={entries:["title","sub","dates","link","bullets"],skills:["label","value"]};
-const HEAD={summary:"Summary",experience:"Work Experience",education:"Education",projects:"Projects",organization:"Organizational Experience",skills:"Skills",achievements:"Achievements"};
-const EL={experience:["Jabatan","Perusahaan"],education:["Jurusan / gelar","Institusi"],organization:["Posisi","Organisasi"],projects:["Nama proyek","Konteks proyek"]};
-const PROMPT = String.raw`Kamu editor CV. Ubah CV saya agar cocok dengan lowongan di bawah.
+    <script>
+      const KEY = "ats-cv-v2";
+      const TOP = [
+        "name",
+        "location",
+        "phone",
+        "email",
+        "linkedin",
+        "portfolio",
+        "photo",
+      ];
+      const RESERVED = [...TOP, "size", "meta", "v", "sections"];
+      const TYPES = ["entries", "list", "text", "skills"];
+      const FIELDS = {
+        entries: ["title", "sub", "dates", "link", "bullets"],
+        skills: ["label", "value"],
+      };
+      const HEAD = {
+        summary: "Summary",
+        experience: "Work Experience",
+        education: "Education",
+        projects: "Projects",
+        organization: "Organizational Experience",
+        skills: "Skills",
+        achievements: "Achievements",
+      };
+      const EL = {
+        experience: ["Jabatan", "Perusahaan"],
+        education: ["Jurusan / gelar", "Institusi"],
+        organization: ["Posisi", "Organisasi"],
+        projects: ["Nama proyek", "Konteks proyek"],
+      };
+      const PROMPT = String.raw`Kamu editor CV. Ubah CV saya agar cocok dengan lowongan di bawah.
 
 ATURAN KERAS
 - Jangan mengarang pengalaman, angka, tools, atau skill yang tidak ada di CV saya. Jika perlu info baru, tulis di meta.notes sebagai saran yang perlu saya verifikasi.
@@ -205,463 +777,934 @@ LOWONGAN:
 <tempel JD>
 
 CV SAYA:
-<tempel hasil Backup JSON>`;const SECTION_GUIDANCE="\n\nSECTION REFERENCE\nGunakan id section, atau judul section yang terlihat di CV. Working Experience, Work History, Experience, dan Professional Experience merujuk ke section yang sama. Jika judul tidak jelas atau ambigu, gunakan id section yang tertera di editor.";
-const $=s=>document.querySelector(s);
-const uid=()=>Math.random().toString(36).slice(2,10);
-const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const clone=o=>JSON.parse(JSON.stringify(o));
-const mk=(name,data,role="")=>({id:uid(),name,role,notes:"",updated:Date.now(),data});
+<tempel hasil Backup JSON>`;
+      const SECTION_GUIDANCE =
+        "\n\nSECTION REFERENCE\nGunakan id section, atau judul section yang terlihat di CV. Working Experience, Work History, Experience, dan Professional Experience merujuk ke section yang sama. Jika judul tidak jelas atau ambigu, gunakan id section yang tertera di editor.";
+      const $ = (s) => document.querySelector(s);
+      const uid = () => Math.random().toString(36).slice(2, 10);
+      const esc = (t) =>
+        String(t ?? "").replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const mk = (name, data, role = "") => ({
+        id: uid(),
+        name,
+        role,
+        notes: "",
+        updated: Date.now(),
+        data,
+      });
 
-/* ===== Pesan status inline ===== */
-let appMsgTimer,SAVE_FAILED=false;
-const OPEN=new Set(["summary","experience"]);
-function say(text,type="ok",sticky=false){
- if(SAVE_FAILED&&type==="ok")return;
- const m=$("#appMsg");m.textContent=text;m.className="msg banner "+type;m.hidden=!text;
- clearTimeout(appMsgTimer);
- if(text&&type==="ok"&&!sticky)appMsgTimer=setTimeout(()=>{m.hidden=true},6000);
-}
-window.addEventListener("beforeunload",e=>{if(SAVE_FAILED){e.preventDefault();e.returnValue=""}});
+      /* ===== Pesan status inline ===== */
+      let appMsgTimer,
+        SAVE_FAILED = false;
+      const OPEN = new Set(["summary", "experience"]);
+      function say(text, type = "ok", sticky = false) {
+        if (SAVE_FAILED && type === "ok") return;
+        const m = $("#appMsg");
+        m.textContent = text;
+        m.className = "msg banner " + type;
+        m.hidden = !text;
+        clearTimeout(appMsgTimer);
+        if (text && type === "ok" && !sticky)
+          appMsgTimer = setTimeout(() => {
+            m.hidden = true;
+          }, 6000);
+      }
+      window.addEventListener("beforeunload", (e) => {
+        if (SAVE_FAILED) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
 
-function migrate(d){
- if(!Array.isArray(d.sections)){
-  d.sections=[["summary","text"],["experience","entries"],["education","entries"],["organization","entries"],["skills","skills"],["achievements","list"]]
-   .map(([id,type])=>({id,heading:HEAD[id],type,visible:true}));
- }
- d.sections.forEach(s=>{
-  if(s.visible===undefined)s.visible=true;
-  if(d[s.id]===undefined)d[s.id]=(s.type==="entries"||s.type==="skills")?[]:"";
- });
- TOP.forEach(k=>{if(typeof d[k]!=="string")d[k]=""});
- if(d.photo&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo))d.photo="";
- d.size=d.size||"10.5";d.v=3;return d;
-}
-const BLANK=()=>migrate({size:"10.5"});
+      function migrate(d) {
+        if (!Array.isArray(d.sections)) {
+          d.sections = [
+            ["summary", "text"],
+            ["experience", "entries"],
+            ["education", "entries"],
+            ["organization", "entries"],
+            ["skills", "skills"],
+            ["achievements", "list"],
+          ].map(([id, type]) => ({
+            id,
+            heading: HEAD[id],
+            type,
+            visible: true,
+          }));
+        }
+        d.sections.forEach((s) => {
+          if (s.visible === undefined) s.visible = true;
+          if (d[s.id] === undefined)
+            d[s.id] = s.type === "entries" || s.type === "skills" ? [] : "";
+        });
+        TOP.forEach((k) => {
+          if (typeof d[k] !== "string") d[k] = "";
+        });
+        if (
+          d.photo &&
+          !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(
+            d.photo,
+          )
+        )
+          d.photo = "";
+        d.size = d.size || "10.5";
+        d.v = 3;
+        return d;
+      }
+      const BLANK = () => migrate({ size: "10.5" });
 
-let DB,S,UNDO=[];
-try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!DB||!Array.isArray(DB.files)||!DB.files.length){
- const f=mk("CV Baru",BLANK());
- DB={active:f.id,files:[f]};
-}
-DB.files.forEach(f=>migrate(f.data));
-const cur=()=>DB.files.find(f=>f.id===DB.active)||DB.files[0];
-const sync=()=>{DB.active=cur().id;S=cur().data};
-sync();
-const save=()=>{
- cur().updated=Date.now();
- try{
-  localStorage.setItem(KEY,JSON.stringify(DB));
-  if(SAVE_FAILED){SAVE_FAILED=false;say("Penyimpanan pulih. Perubahan tersimpan.","ok")}
- }catch(e){
-  SAVE_FAILED=true;
-  say("Gagal menyimpan di browser (penuh atau diblokir). Klik 'Backup semua (JSON)' sekarang agar data tidak hilang.","err",true);
- }
-};
-const fmt=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+      let DB,
+        S,
+        UNDO = [];
+      try {
+        DB = JSON.parse(localStorage.getItem(KEY));
+      } catch (e) {}
+      if (!DB || !Array.isArray(DB.files) || !DB.files.length) {
+        const f = mk("CV Baru", BLANK());
+        DB = { active: f.id, files: [f] };
+      }
+      DB.files.forEach((f) => migrate(f.data));
+      const cur = () => DB.files.find((f) => f.id === DB.active) || DB.files[0];
+      const sync = () => {
+        DB.active = cur().id;
+        S = cur().data;
+      };
+      sync();
+      const save = () => {
+        cur().updated = Date.now();
+        try {
+          localStorage.setItem(KEY, JSON.stringify(DB));
+          if (SAVE_FAILED) {
+            SAVE_FAILED = false;
+            say("Penyimpanan pulih. Perubahan tersimpan.", "ok");
+          }
+        } catch (e) {
+          SAVE_FAILED = true;
+          say(
+            "Gagal menyimpan di browser (penuh atau diblokir). Klik 'Backup semua (JSON)' sekarang agar data tidak hilang.",
+            "err",
+            true,
+          );
+        }
+      };
+      const fmt = (t) =>
+        new Date(t).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
 
-/* ===== Engine script perubahan ===== */
-const norm={
- line:v=>String(Array.isArray(v)?v.join(" "):v??"").trim(),
- multi:v=>(Array.isArray(v)?v:String(v??"").split("\n")).map(s=>String(s).trim()).filter(Boolean).join("\n"),
- skillv:v=>(Array.isArray(v)?v:String(v??"").split(",")).map(s=>String(s).trim()).filter(Boolean).join(", "),
- note:v=>Array.isArray(v)?v.join("\n"):String(v??"")
-};
-function mkItem(type,v){
- if(!v||typeof v!=="object"||Array.isArray(v))throw new Error("value item harus berupa objek");
- if(type==="skills")return{label:norm.line(v.label),value:norm.skillv(v.value)};
- return{title:norm.line(v.title),sub:norm.line(v.sub),dates:norm.line(v.dates),link:norm.line(v.link),bullets:norm.multi(v.bullets)};
-}
-function mkItems(type,v){
- if(!Array.isArray(v))throw new Error("value harus berupa array item");
- return v.map(x=>mkItem(type,x));
-}
-function resolve(st,path){
- if(typeof path!=="string"||!path)throw new Error("path kosong");
- const p=path.split("."),id=p[0],d=st.d;
- if(id==="meta"){
-  if(p.length!==2||p[1]!=="notes")throw new Error("hanya meta.notes yang didukung");
-  return{kind:"note",get:()=>st.notes,set:v=>{st.notes=v}};
- }
- if(TOP.includes(id)){
-  if(p.length!==1)throw new Error(`path ${path} tidak valid`);
-  return{kind:"line",get:()=>d[id],set:v=>{d[id]=v}};
- }
- const sec=window.CvImport?window.CvImport.findSection(d.sections,id):d.sections.find(s=>s.id===id);
- if(!sec)throw new Error(`section "${id}" tidak ditemukan`);
- const key=sec.id;
- if(p.length===1)return{sec,whole:true,kind:sec.type==="list"?"multi":sec.type==="text"?"line":"array",get:()=>d[key],set:v=>{d[key]=v}};
- if(p.length===2&&p[1]==="visible")return{kind:"bool",get:()=>sec.visible,set:v=>{sec.visible=v}};
- if(p.length===2&&p[1]==="heading")return{kind:"line",get:()=>sec.heading,set:v=>{sec.heading=v}};
- if(sec.type!=="entries"&&sec.type!=="skills")throw new Error(`section "${id}" bertipe ${sec.type} dan tidak punya item bernomor`);
- const arr=d[key],i=Number(p[1]);
- if(!/^\d+$/.test(p[1])||!arr[i])throw new Error(`item ${key}.${p[1]} tidak ada (section ${key} punya ${arr.length} item, nomor mulai dari 0)`);
- if(p.length===2)return{item:true,arr,i,sec};
- if(p.length>3||!FIELDS[sec.type].includes(p[2]))throw new Error(`field "${p.slice(2).join(".")}" tidak valid untuk ${key} (pakai ${FIELDS[sec.type].join("|")})`);
- const f=p[2];
- return{kind:f==="bullets"?"multi":f==="value"?"skillv":"line",get:()=>arr[i][f],set:v=>{arr[i][f]=v}};
-}
-const secIdx=(d,id)=>{
- const sec=window.CvImport?window.CvImport.findSection(d.sections,id):d.sections.find(s=>s.id===id);
- const i=sec?d.sections.indexOf(sec):-1;
- if(i<0)throw new Error(`section "${id}" tidak ditemukan`);
- return i;
-};
-const OPS={
- set(st,o){
-  if(!("value" in o))throw new Error("value wajib ada");
-  const r=resolve(st,o.path);
-  if(r.kind==="bool"){if(typeof o.value!=="boolean")throw new Error("value harus true atau false");r.set(o.value);return}
-  if(r.kind==="array"){r.set(mkItems(r.sec.type,o.value));return}
-  if(r.item){r.arr[r.i]=mkItem(r.sec.type,o.value);return}
-  r.set(norm[r.kind](o.value));
- },
- append(st,o){
-  if(!("value" in o))throw new Error("value wajib ada");
-  const r=resolve(st,o.path);
-  if(r.kind==="array"){
-   const a=st.d[r.sec.id];
-   (Array.isArray(o.value)?o.value:[o.value]).forEach(x=>a.push(mkItem(r.sec.type,x)));return;
-  }
-  if(r.item||r.kind==="bool")throw new Error("append hanya untuk field teks atau section");
-  const add=norm[r.kind](o.value),c=r.get()||"";
-  if(!add)return;
-  r.set(!c?add:c+(r.kind==="multi"||r.kind==="note"?"\n":r.kind==="skillv"?", ":" ")+add);
- },
- replace(st,o){
-  const r=resolve(st,o.path),f=o.find??o.from,t=o.value??o.to??o.with;
-  if(r.item||r.kind==="array"||r.kind==="bool")throw new Error("replace hanya untuk field teks");
-  if(typeof f!=="string"||!f||t===undefined)throw new Error('butuh "find" dan "value"');
-  const c=String(r.get()??"");
-  if(!c.includes(f))throw new Error(`teks "${f}" tidak ditemukan di ${o.path}`);
-  r.set(norm[r.kind](c.split(f).join(String(t))));
- },
- add(st,o){
-  const id=o.section||String(o.path||"").split(".")[0],sec=st.d.sections[secIdx(st.d,id)],key=sec.id;
-  if(sec.type!=="entries"&&sec.type!=="skills")throw new Error(`section "${id}" bertipe ${sec.type}, tidak bisa ditambah item`);
-  const it=mkItem(sec.type,o.value),a=st.d[key];
-  if(Number.isInteger(o.index)&&o.index>=0&&o.index<=a.length)a.splice(o.index,0,it);else a.push(it);
- },
- remove(st,o){
-  const r=resolve(st,o.path);
-  if(!r.item)throw new Error("remove butuh path item, contoh experience.3");
-  r.arr.splice(r.i,1);
- },
- move(st,o){
-  const r=resolve(st,o.path),to=Number(o.to);
-  if(!r.item)throw new Error("move butuh path item, contoh experience.2");
-  if(!Number.isInteger(to)||to<0||to>=r.arr.length)throw new Error(`"to" harus 0 sampai ${r.arr.length-1}`);
-  const [x]=r.arr.splice(r.i,1);r.arr.splice(to,0,x);
- },
- "add-section"(st,o){
-  const id=o.id,d=st.d;
-  if(typeof id!=="string"||!/^[a-z][a-z0-9_-]{0,30}$/i.test(id))throw new Error("id section tidak valid (huruf/angka, mulai huruf)");
-  if(RESERVED.includes(id))throw new Error(`id "${id}" tidak boleh dipakai`);
-  if(d.sections.some(s=>s.id===id))throw new Error(`section "${id}" sudah ada`);
-  const type=o.type||"entries";
-  if(!TYPES.includes(type))throw new Error(`type harus salah satu: ${TYPES.join(", ")}`);
-  const sec={id,heading:norm.line(o.heading)||HEAD[id]||id,type,visible:true};
-  if(o.after!==undefined&&o.after!==null&&o.after!=="")d.sections.splice(secIdx(d,o.after)+1,0,sec);else d.sections.push(sec);
-  d[id]=(type==="entries"||type==="skills")?[]:"";
- },
- "remove-section"(st,o){
-  const i=secIdx(st.d,o.id),id=st.d.sections[i].id;st.d.sections.splice(i,1);delete st.d[id];
- },
- "move-section"(st,o){
-  const d=st.d,i=secIdx(d,o.id),[s]=d.sections.splice(i,1);
-  if(o.after){d.sections.splice(secIdx(d,o.after)+1,0,s)}
-  else if(o.before){d.sections.splice(secIdx(d,o.before),0,s)}
-  else{d.sections.splice(i,0,s);throw new Error('butuh "after" atau "before"')}
- },
- size(st,o){
-  const v=String(o.value);
-  if(!["10","10.5","11.5"].includes(v))throw new Error("value harus 10, 10.5, atau 11.5");
-  st.d.size=v;
- }
-};
-function parseScript(txt){
- let t=String(txt||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
- const a=t.indexOf("{"),b=t.lastIndexOf("}");
- if(a<0||b<a)throw new Error("Tidak ada JSON di kotak script.");
- let s;
- try{s=JSON.parse(t.slice(a,b+1))}catch(e){throw new Error("JSON tidak valid: "+e.message)}
- if(!s||typeof s!=="object"||Array.isArray(s))throw new Error("Script harus berupa satu objek JSON.");
- if(!Array.isArray(s.ops)||!s.ops.length)throw new Error('Script harus punya array "ops" yang tidak kosong.');
- if(s.target!=="new"&&s.target!=="current")throw new Error('"target" harus "new" atau "current".');
- return s;
-}
-function plan(s){
- const base=cur(),st={d:clone(base.data),notes:base.notes||""};
- s.ops.forEach((o,i)=>{
-  try{
-   if(!o||typeof o!=="object")throw new Error("operasi harus berupa objek");
-   const fn=OPS[o.op];
-   if(!fn)throw new Error(`operasi "${o.op}" tidak dikenal`);
-   fn(st,o);
-  }catch(e){throw new Error(`Langkah ${i+1} (${o&&o.op}): ${e.message}`)}
- });
- return st;
-}
+      /* ===== Engine script perubahan ===== */
+      const norm = {
+        line: (v) => String(Array.isArray(v) ? v.join(" ") : (v ?? "")).trim(),
+        multi: (v) =>
+          (Array.isArray(v) ? v : String(v ?? "").split("\n"))
+            .map((s) => String(s).trim())
+            .filter(Boolean)
+            .join("\n"),
+        skillv: (v) =>
+          (Array.isArray(v) ? v : String(v ?? "").split(","))
+            .map((s) => String(s).trim())
+            .filter(Boolean)
+            .join(", "),
+        note: (v) => (Array.isArray(v) ? v.join("\n") : String(v ?? "")),
+      };
+      function mkItem(type, v) {
+        if (!v || typeof v !== "object" || Array.isArray(v))
+          throw new Error("value item harus berupa objek");
+        if (type === "skills")
+          return { label: norm.line(v.label), value: norm.skillv(v.value) };
+        return {
+          title: norm.line(v.title),
+          sub: norm.line(v.sub),
+          dates: norm.line(v.dates),
+          link: norm.line(v.link),
+          bullets: norm.multi(v.bullets),
+        };
+      }
+      function mkItems(type, v) {
+        if (!Array.isArray(v)) throw new Error("value harus berupa array item");
+        return v.map((x) => mkItem(type, x));
+      }
+      function resolve(st, path) {
+        if (typeof path !== "string" || !path) throw new Error("path kosong");
+        const p = path.split("."),
+          id = p[0],
+          d = st.d;
+        if (id === "meta") {
+          if (p.length !== 2 || p[1] !== "notes")
+            throw new Error("hanya meta.notes yang didukung");
+          return {
+            kind: "note",
+            get: () => st.notes,
+            set: (v) => {
+              st.notes = v;
+            },
+          };
+        }
+        if (TOP.includes(id)) {
+          if (p.length !== 1) throw new Error(`path ${path} tidak valid`);
+          return {
+            kind: "line",
+            get: () => d[id],
+            set: (v) => {
+              d[id] = v;
+            },
+          };
+        }
+        const sec = window.CvImport
+          ? window.CvImport.findSection(d.sections, id)
+          : d.sections.find((s) => s.id === id);
+        if (!sec) throw new Error(`section "${id}" tidak ditemukan`);
+        const key = sec.id;
+        if (p.length === 1)
+          return {
+            sec,
+            whole: true,
+            kind:
+              sec.type === "list"
+                ? "multi"
+                : sec.type === "text"
+                  ? "line"
+                  : "array",
+            get: () => d[key],
+            set: (v) => {
+              d[key] = v;
+            },
+          };
+        if (p.length === 2 && p[1] === "visible")
+          return {
+            kind: "bool",
+            get: () => sec.visible,
+            set: (v) => {
+              sec.visible = v;
+            },
+          };
+        if (p.length === 2 && p[1] === "heading")
+          return {
+            kind: "line",
+            get: () => sec.heading,
+            set: (v) => {
+              sec.heading = v;
+            },
+          };
+        if (sec.type !== "entries" && sec.type !== "skills")
+          throw new Error(
+            `section "${id}" bertipe ${sec.type} dan tidak punya item bernomor`,
+          );
+        const arr = d[key],
+          i = Number(p[1]);
+        if (!/^\d+$/.test(p[1]) || !arr[i])
+          throw new Error(
+            `item ${key}.${p[1]} tidak ada (section ${key} punya ${arr.length} item, nomor mulai dari 0)`,
+          );
+        if (p.length === 2) return { item: true, arr, i, sec };
+        if (p.length > 3 || !FIELDS[sec.type].includes(p[2]))
+          throw new Error(
+            `field "${p.slice(2).join(".")}" tidak valid untuk ${key} (pakai ${FIELDS[sec.type].join("|")})`,
+          );
+        const f = p[2];
+        return {
+          kind: f === "bullets" ? "multi" : f === "value" ? "skillv" : "line",
+          get: () => arr[i][f],
+          set: (v) => {
+            arr[i][f] = v;
+          },
+        };
+      }
+      const secIdx = (d, id) => {
+        const sec = window.CvImport
+          ? window.CvImport.findSection(d.sections, id)
+          : d.sections.find((s) => s.id === id);
+        const i = sec ? d.sections.indexOf(sec) : -1;
+        if (i < 0) throw new Error(`section "${id}" tidak ditemukan`);
+        return i;
+      };
+      const OPS = {
+        set(st, o) {
+          if (!("value" in o)) throw new Error("value wajib ada");
+          const r = resolve(st, o.path);
+          if (r.kind === "bool") {
+            if (typeof o.value !== "boolean")
+              throw new Error("value harus true atau false");
+            r.set(o.value);
+            return;
+          }
+          if (r.kind === "array") {
+            r.set(mkItems(r.sec.type, o.value));
+            return;
+          }
+          if (r.item) {
+            r.arr[r.i] = mkItem(r.sec.type, o.value);
+            return;
+          }
+          r.set(norm[r.kind](o.value));
+        },
+        append(st, o) {
+          if (!("value" in o)) throw new Error("value wajib ada");
+          const r = resolve(st, o.path);
+          if (r.kind === "array") {
+            const a = st.d[r.sec.id];
+            (Array.isArray(o.value) ? o.value : [o.value]).forEach((x) =>
+              a.push(mkItem(r.sec.type, x)),
+            );
+            return;
+          }
+          if (r.item || r.kind === "bool")
+            throw new Error("append hanya untuk field teks atau section");
+          const add = norm[r.kind](o.value),
+            c = r.get() || "";
+          if (!add) return;
+          r.set(
+            !c
+              ? add
+              : c +
+                  (r.kind === "multi" || r.kind === "note"
+                    ? "\n"
+                    : r.kind === "skillv"
+                      ? ", "
+                      : " ") +
+                  add,
+          );
+        },
+        replace(st, o) {
+          const r = resolve(st, o.path),
+            f = o.find ?? o.from,
+            t = o.value ?? o.to ?? o.with;
+          if (r.item || r.kind === "array" || r.kind === "bool")
+            throw new Error("replace hanya untuk field teks");
+          if (typeof f !== "string" || !f || t === undefined)
+            throw new Error('butuh "find" dan "value"');
+          const c = String(r.get() ?? "");
+          if (!c.includes(f))
+            throw new Error(`teks "${f}" tidak ditemukan di ${o.path}`);
+          r.set(norm[r.kind](c.split(f).join(String(t))));
+        },
+        add(st, o) {
+          const id = o.section || String(o.path || "").split(".")[0],
+            sec = st.d.sections[secIdx(st.d, id)],
+            key = sec.id;
+          if (sec.type !== "entries" && sec.type !== "skills")
+            throw new Error(
+              `section "${id}" bertipe ${sec.type}, tidak bisa ditambah item`,
+            );
+          const it = mkItem(sec.type, o.value),
+            a = st.d[key];
+          if (Number.isInteger(o.index) && o.index >= 0 && o.index <= a.length)
+            a.splice(o.index, 0, it);
+          else a.push(it);
+        },
+        remove(st, o) {
+          const r = resolve(st, o.path);
+          if (!r.item)
+            throw new Error("remove butuh path item, contoh experience.3");
+          r.arr.splice(r.i, 1);
+        },
+        move(st, o) {
+          const r = resolve(st, o.path),
+            to = Number(o.to);
+          if (!r.item)
+            throw new Error("move butuh path item, contoh experience.2");
+          if (!Number.isInteger(to) || to < 0 || to >= r.arr.length)
+            throw new Error(`"to" harus 0 sampai ${r.arr.length - 1}`);
+          const [x] = r.arr.splice(r.i, 1);
+          r.arr.splice(to, 0, x);
+        },
+        "add-section"(st, o) {
+          const id = o.id,
+            d = st.d;
+          if (typeof id !== "string" || !/^[a-z][a-z0-9_-]{0,30}$/i.test(id))
+            throw new Error(
+              "id section tidak valid (huruf/angka, mulai huruf)",
+            );
+          if (RESERVED.includes(id))
+            throw new Error(`id "${id}" tidak boleh dipakai`);
+          if (d.sections.some((s) => s.id === id))
+            throw new Error(`section "${id}" sudah ada`);
+          const type = o.type || "entries";
+          if (!TYPES.includes(type))
+            throw new Error(`type harus salah satu: ${TYPES.join(", ")}`);
+          const sec = {
+            id,
+            heading: norm.line(o.heading) || HEAD[id] || id,
+            type,
+            visible: true,
+          };
+          if (o.after !== undefined && o.after !== null && o.after !== "")
+            d.sections.splice(secIdx(d, o.after) + 1, 0, sec);
+          else d.sections.push(sec);
+          d[id] = type === "entries" || type === "skills" ? [] : "";
+        },
+        "remove-section"(st, o) {
+          const i = secIdx(st.d, o.id),
+            id = st.d.sections[i].id;
+          st.d.sections.splice(i, 1);
+          delete st.d[id];
+        },
+        "move-section"(st, o) {
+          const d = st.d,
+            i = secIdx(d, o.id),
+            [s] = d.sections.splice(i, 1);
+          if (o.after) {
+            d.sections.splice(secIdx(d, o.after) + 1, 0, s);
+          } else if (o.before) {
+            d.sections.splice(secIdx(d, o.before), 0, s);
+          } else {
+            d.sections.splice(i, 0, s);
+            throw new Error('butuh "after" atau "before"');
+          }
+        },
+        size(st, o) {
+          const v = String(o.value);
+          if (!["10", "10.5", "11.5"].includes(v))
+            throw new Error("value harus 10, 10.5, atau 11.5");
+          st.d.size = v;
+        },
+      };
+      function parseScript(txt) {
+        let t = String(txt || "")
+          .trim()
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/```\s*$/, "");
+        const a = t.indexOf("{"),
+          b = t.lastIndexOf("}");
+        if (a < 0 || b < a) throw new Error("Tidak ada JSON di kotak script.");
+        let s;
+        try {
+          s = JSON.parse(t.slice(a, b + 1));
+        } catch (e) {
+          throw new Error("JSON tidak valid: " + e.message);
+        }
+        if (!s || typeof s !== "object" || Array.isArray(s))
+          throw new Error("Script harus berupa satu objek JSON.");
+        if (!Array.isArray(s.ops) || !s.ops.length)
+          throw new Error('Script harus punya array "ops" yang tidak kosong.');
+        if (s.target !== "new" && s.target !== "current")
+          throw new Error('"target" harus "new" atau "current".');
+        return s;
+      }
+      function plan(s) {
+        const base = cur(),
+          st = { d: clone(base.data), notes: base.notes || "" };
+        s.ops.forEach((o, i) => {
+          try {
+            if (!o || typeof o !== "object")
+              throw new Error("operasi harus berupa objek");
+            const fn = OPS[o.op];
+            if (!fn) throw new Error(`operasi "${o.op}" tidak dikenal`);
+            fn(st, o);
+          } catch (e) {
+            throw new Error(`Langkah ${i + 1} (${o && o.op}): ${e.message}`);
+          }
+        });
+        return st;
+      }
 
-/* ===== Form ===== */
-function fld(label,path,val,o={}){
- const id="f_"+path.replace(/\./g,"_");
- const tag=o.area?`<textarea id="${id}" data-path="${path}" rows="${o.rows||4}" placeholder="${esc(o.ph||"")}">${esc(val)}</textarea>`
-  :`<input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="${esc(o.ph||"")}">`;
- return `<div><label for="${id}">${label}</label>${tag}</div>`;
-}
-function safePhoto(){
- return typeof S.photo==="string"&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(S.photo)?S.photo:"";
-}
-async function encodePhoto(file){
- if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Pilih foto JPG, PNG, atau WebP.");
- if(file.size>5*1024*1024)throw new Error("Ukuran foto maksimal 5 MB.");
- const bitmap=await createImageBitmap(file),maxWidth=560,maxHeight=680;
- let scale=Math.min(1,maxWidth/bitmap.width,maxHeight/bitmap.height),quality=.82,blob=null;
- const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
- if(!ctx){bitmap.close();throw new Error("Browser tidak mendukung pemrosesan foto.");}
- for(let i=0;i<6;i++){
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
-  if(blob&&blob.size<=180*1024)break;
-  if(quality>.56)quality-=.1;else scale*=.8;
- }
- bitmap.close();
- if(!blob||blob.size>220*1024)throw new Error("Foto tidak bisa diperkecil ke ukuran yang aman. Coba foto lain.");
- return await new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=()=>reject(new Error("Gagal membaca hasil foto."));
-  reader.readAsDataURL(blob);
- });
-}
-function buildFiles(){
- $("#fileList").innerHTML=DB.files.map(f=>`<button class="file ${f.id===DB.active?"active":""}" data-open="${f.id}">
-  <span><b>${esc(f.name||"Tanpa nama")}</b><small>${esc(f.role||"Role belum diisi")} - ${fmt(f.updated)}</small></span>${f.id===DB.active?"<em>Dibuka</em>":""}</button>`).join("");
-}
-function buildMeta(){
- const f=cur();
- $("#meta").innerHTML=`<label for="m_name">Nama file</label><input id="m_name" data-meta="name" value="${esc(f.name)}" placeholder="CV Data Engineer - Tokopedia">
+      /* ===== Form ===== */
+      function fld(label, path, val, o = {}) {
+        const id = "f_" + path.replace(/\./g, "_");
+        const tag = o.area
+          ? `<textarea id="${id}" data-path="${path}" rows="${o.rows || 4}" placeholder="${esc(o.ph || "")}">${esc(val)}</textarea>`
+          : `<input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="${esc(o.ph || "")}">`;
+        return `<div><label for="${id}">${label}</label>${tag}</div>`;
+      }
+      function safePhoto() {
+        return typeof S.photo === "string" &&
+          /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(S.photo)
+          ? S.photo
+          : "";
+      }
+      async function encodePhoto(file) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+          throw new Error("Pilih foto JPG, PNG, atau WebP.");
+        if (file.size > 5 * 1024 * 1024)
+          throw new Error("Ukuran foto maksimal 5 MB.");
+        const bitmap = await createImageBitmap(file),
+          maxWidth = 560,
+          maxHeight = 680;
+        let scale = Math.min(
+            1,
+            maxWidth / bitmap.width,
+            maxHeight / bitmap.height,
+          ),
+          quality = 0.82,
+          blob = null;
+        const canvas = document.createElement("canvas"),
+          ctx = canvas.getContext("2d");
+        if (!ctx) {
+          bitmap.close();
+          throw new Error("Browser tidak mendukung pemrosesan foto.");
+        }
+        for (let i = 0; i < 6; i++) {
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          blob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, "image/jpeg", quality),
+          );
+          if (blob && blob.size <= 180 * 1024) break;
+          if (quality > 0.56) quality -= 0.1;
+          else scale *= 0.8;
+        }
+        bitmap.close();
+        if (!blob || blob.size > 220 * 1024)
+          throw new Error(
+            "Foto tidak bisa diperkecil ke ukuran yang aman. Coba foto lain.",
+          );
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Gagal membaca hasil foto."));
+          reader.readAsDataURL(blob);
+        });
+      }
+      function buildFiles() {
+        $("#fileList").innerHTML = DB.files
+          .map(
+            (
+              f,
+            ) => `<button class="file ${f.id === DB.active ? "active" : ""}" data-open="${f.id}">
+  <span><b>${esc(f.name || "Tanpa nama")}</b><small>${esc(f.role || "Role belum diisi")} - ${fmt(f.updated)}</small></span>${f.id === DB.active ? "<em>Dibuka</em>" : ""}</button>`,
+          )
+          .join("");
+      }
+      function buildMeta() {
+        const f = cur();
+        $("#meta").innerHTML =
+          `<label for="m_name">Nama file</label><input id="m_name" data-meta="name" value="${esc(f.name)}" placeholder="CV Data Engineer - Tokopedia">
  <label for="m_role">Role tujuan</label><input id="m_role" data-meta="role" value="${esc(f.role)}" placeholder="Data Engineer">
  <label for="m_notes">Catatan (link lowongan, keyword JD)</label><textarea id="m_notes" data-meta="notes" rows="3">${esc(f.notes)}</textarea>`;
-}
-function buildForm(){
- let h=`<section class="card"><h2>Data diri</h2><p class="hint">Tampil di bagian atas CV.</p>
- <div class="entry"><div class="entry-head"><b>Foto CV (opsional)</b><button class="small danger" type="button" data-photo-remove ${safePhoto()?"":"disabled"}>Hapus foto</button></div>
- <div class="bar">${safePhoto()?`<img src="${esc(safePhoto())}" alt="Pratinjau foto CV" class="cv-photo">`:""}
+      }
+      function buildForm() {
+        let h = `<section class="card"><h2>Data diri</h2><p class="hint">Tampil di bagian atas CV.</p>
+ <div class="entry"><div class="entry-head"><b>Foto CV (opsional)</b><button class="small danger" type="button" data-photo-remove ${safePhoto() ? "" : "disabled"}>Hapus foto</button></div>
+ <div class="bar">${safePhoto() ? `<img src="${esc(safePhoto())}" alt="Pratinjau foto CV" class="cv-photo">` : ""}
  <div><label for="cvPhoto">Pilih foto</label><input id="cvPhoto" type="file" accept="image/jpeg,image/png,image/webp">
  <small class="hint">Diletakkan di kiri atas CV. Diperkecil dan disimpan hanya di browser ini.</small><p class="msg" id="photoMsg" role="status" aria-live="polite"></p></div></div></div>
- ${fld("Nama lengkap","name",S.name)}
- <div class="two">${fld("Telepon","phone",S.phone)}${fld("Email","email",S.email)}</div>
- ${fld("Kota, negara","location",S.location)}
- <div class="two">${fld("URL LinkedIn","linkedin",S.linkedin)}${fld("URL Portofolio / GitHub","portfolio",S.portfolio,{ph:"https://..."})}</div></section>`;
- S.sections.forEach(s=>{
-  const id=s.id,l=EL[id]||["Judul","Keterangan"];
-  h+=`<details class="card sec" data-sec="${id}" ${OPEN.has(id)?"open":""}>
-   <summary><h2>${esc(s.heading||id)}</h2></summary>
+ ${fld("Nama lengkap", "name", S.name)}
+ <div class="two">${fld("Telepon", "phone", S.phone)}${fld("Email", "email", S.email)}</div>
+ ${fld("Kota, negara", "location", S.location)}
+ <div class="two">${fld("URL LinkedIn", "linkedin", S.linkedin)}${fld("URL Portofolio / GitHub", "portfolio", S.portfolio, { ph: "https://..." })}</div></section>`;
+        S.sections.forEach((s) => {
+          const id = s.id,
+            l = EL[id] || ["Judul", "Keterangan"];
+          h += `<details class="card sec" data-sec="${id}" ${OPEN.has(id) ? "open" : ""}>
+   <summary><h2>${esc(s.heading || id)}</h2></summary>
    <div class="bar" style="margin-bottom:6px">
     <button class="small" data-sact="up" data-id="${id}">Naik</button>
     <button class="small" data-sact="down" data-id="${id}">Turun</button></div>
-   <label style="font-weight:500"><input type="checkbox" data-vis="${id}" ${s.visible?"checked":""} style="width:auto;margin-right:6px">Tampilkan di CV</label>
-   ${fld("Judul section",`${id}.heading`,s.heading)}`;
-  if(s.type==="text")h+=fld("Isi",id,S[id],{area:1,rows:4});
-  else if(s.type==="list")h+=fld("Satu baris per item",id,S[id],{area:1,rows:6});
-  else if(s.type==="skills"){
-   S[id].forEach((e,i)=>{
-    h+=`<div class="entry"><div class="entry-head"><b>${esc(e.label||"Grup baru")}</b><div>
+   <label style="font-weight:500"><input type="checkbox" data-vis="${id}" ${s.visible ? "checked" : ""} style="width:auto;margin-right:6px">Tampilkan di CV</label>
+   ${fld("Judul section", `${id}.heading`, s.heading)}`;
+          if (s.type === "text")
+            h += fld("Isi", id, S[id], { area: 1, rows: 4 });
+          else if (s.type === "list")
+            h += fld("Satu baris per item", id, S[id], { area: 1, rows: 6 });
+          else if (s.type === "skills") {
+            S[id].forEach((e, i) => {
+              h += `<div class="entry"><div class="entry-head"><b>${esc(e.label || "Grup baru")}</b><div>
      <button class="small danger" data-act="del" data-sec="${id}" data-i="${i}">Hapus</button></div></div>
-     ${fld("Nama kategori",`${id}.${i}.label`,e.label)}
-     ${fld("Skill (pisah koma)",`${id}.${i}.value`,e.value,{area:1,rows:3})}</div>`;
-   });
-   h+=`<button class="add" data-act="add" data-sec="${id}">Tambah grup skill</button>`;
-  }else{
-   S[id].forEach((e,i)=>{
-    h+=`<div class="entry"><div class="entry-head"><b>${esc(e.title||"Entri baru")}</b><div>
+     ${fld("Nama kategori", `${id}.${i}.label`, e.label)}
+     ${fld("Skill (pisah koma)", `${id}.${i}.value`, e.value, { area: 1, rows: 3 })}</div>`;
+            });
+            h += `<button class="add" data-act="add" data-sec="${id}">Tambah grup skill</button>`;
+          } else {
+            S[id].forEach((e, i) => {
+              h += `<div class="entry"><div class="entry-head"><b>${esc(e.title || "Entri baru")}</b><div>
      <button class="small" data-act="up" data-sec="${id}" data-i="${i}">Naik</button>
      <button class="small" data-act="down" data-sec="${id}" data-i="${i}">Turun</button>
      <button class="small danger" data-act="del" data-sec="${id}" data-i="${i}">Hapus</button></div></div>
-     ${fld(l[0],`${id}.${i}.title`,e.title)}
-     ${fld(l[1],`${id}.${i}.sub`,e.sub)}
-     <div class="two">${fld("Tanggal",`${id}.${i}.dates`,e.dates,{ph:"Jan 2024 - Dec 2024"})}${fld("Link (opsional)",`${id}.${i}.link`,e.link,{ph:"https://..."})}</div>
-     ${fld("Pencapaian (satu per baris)",`${id}.${i}.bullets`,e.bullets,{area:1,rows:5})}</div>`;
-   });
-   h+=`<button class="add" data-act="add" data-sec="${id}">Tambah entri</button>`;
-  }
-  h+=`</details>`;
- });
- $("#content").innerHTML=h;
-}
-function bullets(t){
- const l=String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
- return l.length?"<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>":"";
-}
-function buildCV(){
- const contact=[S.location,S.phone,S.email,S.linkedin,S.portfolio].filter(Boolean).map(esc).join(" | ");
- const photo=safePhoto();
- let h=`<div class="cv-header ${photo?"has-photo":""}">${photo?`<img src="${esc(photo)}" alt="" class="cv-photo">`:""}<div class="cv-identity"><h1>${esc(S.name)||"Nama kamu"}</h1><div class="contact">${contact}</div></div></div>`;
- S.sections.forEach(s=>{
-  if(!s.visible)return;
-  const v=S[s.id];let b="";
-  if(s.type==="text"){if(String(v).trim())b=`<p>${esc(v)}</p>`}
-  else if(s.type==="list")b=bullets(v);
-  else if(s.type==="skills")b=v.map(x=>`<p><b>${esc(x.label)}:</b> ${esc(x.value)}</p>`).join("");
-  else b=v.map(e=>`<div class="row"><b>${esc(e.title)}</b><span>${esc(e.dates)}</span></div>`
-   +(e.sub?`<div class="sub">${esc(e.sub)}</div>`:"")+(e.link?`<div class="link">${esc(e.link)}</div>`:"")+bullets(e.bullets)).join("");
-  if(b)h+=`<h2>${esc(s.heading||s.id)}</h2>`+b;
- });
- const cv=$("#cv");cv.innerHTML=h;cv.style.fontSize=(S.size||"10.5")+"pt";
- $("#size").value=S.size||"10.5";
-}
-function syncButtons(){
- $("#undo").disabled=!UNDO.length;
- const del=document.querySelector('[data-f="del"]');
- if(del)del.disabled=DB.files.length<2;
-}
-const buildAll=()=>{sync();buildFiles();buildMeta();buildForm();buildCV();syncButtons()};
+     ${fld(l[0], `${id}.${i}.title`, e.title)}
+     ${fld(l[1], `${id}.${i}.sub`, e.sub)}
+     <div class="two">${fld("Tanggal", `${id}.${i}.dates`, e.dates, { ph: "Jan 2024 - Dec 2024" })}${fld("Link (opsional)", `${id}.${i}.link`, e.link, { ph: "https://..." })}</div>
+     ${fld("Pencapaian (satu per baris)", `${id}.${i}.bullets`, e.bullets, { area: 1, rows: 5 })}</div>`;
+            });
+            h += `<button class="add" data-act="add" data-sec="${id}">Tambah entri</button>`;
+          }
+          h += `</details>`;
+        });
+        $("#content").innerHTML = h;
+      }
+      function bullets(t) {
+        const l = String(t || "")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return l.length
+          ? "<ul>" + l.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>"
+          : "";
+      }
+      function buildCV() {
+        const contact = [S.location, S.phone, S.email, S.linkedin, S.portfolio]
+          .filter(Boolean)
+          .map(esc)
+          .join(" | ");
+        const photo = safePhoto();
+        let h = `<div class="cv-header ${photo ? "has-photo" : ""}">${photo ? `<img src="${esc(photo)}" alt="" class="cv-photo">` : ""}<div class="cv-identity"><h1>${esc(S.name) || "Nama kamu"}</h1><div class="contact">${contact}</div></div></div>`;
+        S.sections.forEach((s) => {
+          if (!s.visible) return;
+          const v = S[s.id];
+          let b = "";
+          if (s.type === "text") {
+            if (String(v).trim()) b = `<p>${esc(v)}</p>`;
+          } else if (s.type === "list") b = bullets(v);
+          else if (s.type === "skills")
+            b = v
+              .map((x) => `<p><b>${esc(x.label)}:</b> ${esc(x.value)}</p>`)
+              .join("");
+          else
+            b = v
+              .map(
+                (e) =>
+                  `<div class="row"><b>${esc(e.title)}</b><span>${esc(e.dates)}</span></div>` +
+                  (e.sub ? `<div class="sub">${esc(e.sub)}</div>` : "") +
+                  (e.link ? `<div class="link">${esc(e.link)}</div>` : "") +
+                  bullets(e.bullets),
+              )
+              .join("");
+          if (b) h += `<h2>${esc(s.heading || s.id)}</h2>` + b;
+        });
+        const cv = $("#cv");
+        cv.innerHTML = h;
+        cv.style.fontSize = (S.size || "10.5") + "pt";
+        $("#size").value = S.size || "10.5";
+      }
+      function syncButtons() {
+        $("#undo").disabled = !UNDO.length;
+        const del = document.querySelector('[data-f="del"]');
+        if (del) del.disabled = DB.files.length < 2;
+      }
+      const buildAll = () => {
+        sync();
+        buildFiles();
+        buildMeta();
+        buildForm();
+        buildCV();
+        syncButtons();
+      };
 
-/* ===== Event form ===== */
-$("#content").addEventListener("input",e=>{
- const p=e.target.dataset.path;if(!p)return;
- try{resolve({d:S,notes:""},p).set(e.target.value)}catch(x){return}
- save();buildCV();
- if(/\.title$|\.label$/.test(p)){const h=e.target.closest(".entry")?.querySelector(".entry-head b");if(h)h.textContent=e.target.value||"Entri baru"}
-});
-$("#content").addEventListener("toggle",e=>{
- const id=e.target.dataset&&e.target.dataset.sec;if(!id)return;
- e.target.open?OPEN.add(id):OPEN.delete(id);
-},true);
-$("#content").addEventListener("change",e=>{
- if(e.target.id==="cvPhoto"){
-  const input=e.target,file=input.files&&input.files[0];
-  if(!file)return;
-  const message=$("#photoMsg");
-  message.textContent="Memproses foto...";
-  message.className="msg";
-  encodePhoto(file).then(photo=>{
-   S.photo=photo;save();buildForm();buildCV();
-   $("#photoMsg").textContent="Foto tersimpan lokal dan sudah tampil di pratinjau CV.";
-   $("#photoMsg").className="msg ok";
-  }).catch(error=>{
-   message.textContent=error.message||"Gagal memproses foto.";
-   message.className="msg err";
-   input.value="";
-  });
-  return;
- }
- const id=e.target.dataset.vis;if(!id)return;
- S.sections.find(s=>s.id===id).visible=e.target.checked;save();buildCV();
-});
-$("#content").addEventListener("click",e=>{
- const removePhoto=e.target.closest("[data-photo-remove]");
- if(removePhoto){S.photo="";save();buildForm();buildCV();return}
- const sb=e.target.closest("[data-sact]");
- if(sb){
-  const i=S.sections.findIndex(s=>s.id===sb.dataset.id),j=sb.dataset.sact==="up"?i-1:i+1;
-  if(j>=0&&j<S.sections.length)[S.sections[i],S.sections[j]]=[S.sections[j],S.sections[i]];
-  save();buildForm();buildCV();return;
- }
- const b=e.target.closest("[data-act]");if(!b)return;
- const k=b.dataset.sec,i=+b.dataset.i,a=b.dataset.act,arr=S[k],t=S.sections.find(s=>s.id===k).type;
- if(a==="add")arr.push(t==="skills"?{label:"",value:""}:{title:"",sub:"",dates:"",link:"",bullets:""});
- if(a==="del"&&confirm("Hapus entri ini?"))arr.splice(i,1);
- if(a==="up"&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
- if(a==="down"&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
- OPEN.add(k);
- save();buildForm();buildCV();buildFiles();
-});
-$("#meta").addEventListener("input",e=>{
- const m=e.target.dataset.meta;if(!m)return;
- cur()[m]=e.target.value;save();buildFiles();
-});
-$("#filesCard").addEventListener("click",e=>{
- const o=e.target.closest("[data-open]");
- if(o){DB.active=o.dataset.open;save();buildAll();return}
- const b=e.target.closest("[data-f]");if(!b||b.disabled)return;
- const a=b.dataset.f;
- if(a==="new"){const f=mk("File baru",BLANK());DB.files.push(f);DB.active=f.id;save();buildAll();say("File baru dibuat.","ok")}
- if(a==="dup"){const c=cur(),f=mk(c.name+" (salinan)",clone(c.data),c.role);f.notes=c.notes;DB.files.push(f);DB.active=f.id;save();buildAll();say("File diduplikasi.","ok")}
- if(a==="del"){
-  if(DB.files.length<2){say("Minimal harus ada satu file.","err");return}
-  if(!confirm(`Hapus file "${cur().name}"? Ini tidak bisa dibatalkan.`))return;
-  DB.files=DB.files.filter(f=>f.id!==DB.active);DB.active=DB.files[0].id;save();buildAll();say("File dihapus.","ok");
- }
- if(a==="export"){
-  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
-  const l=document.createElement("a");l.href=URL.createObjectURL(blob);
-  l.download="cv-backup-"+new Date().toISOString().slice(0,10)+".json";l.click();URL.revokeObjectURL(l.href);
-  say("Backup diunduh. Simpan file JSON itu di tempat aman.","ok");
- }
- if(a==="import")$("#importFile").click();
-});
-$("#importFile").addEventListener("change",e=>{
- const file=e.target.files[0];if(!file)return;
- const r=new FileReader();
- r.onerror=()=>{say("Gagal membaca file backup.","err");e.target.value=""};
- r.onload=()=>{
-  try{
-   const d=JSON.parse(r.result);
-   if(!d.files||!Array.isArray(d.files))throw 0;
-   d.files.forEach(f=>{DB.files.push({...f,id:uid(),name:f.name+" (restore)",data:migrate(f.data)})});
-   save();buildAll();say(d.files.length+" file ditambahkan dari backup.","ok");
-  }catch(x){say("File backup tidak valid. Pilih file JSON hasil 'Backup semua'.","err")}
-  e.target.value="";
- };
- r.readAsText(file);
-});
-$("#size").addEventListener("change",e=>{S.size=e.target.value;save();buildCV()});
-$("#print").addEventListener("click",()=>{
- const old=document.title;document.title=(cur().name||"CV").replace(/[^\w-]+/g,"_");
- window.print();document.title=old;
-});
+      /* ===== Event form ===== */
+      $("#content").addEventListener("input", (e) => {
+        const p = e.target.dataset.path;
+        if (!p) return;
+        try {
+          resolve({ d: S, notes: "" }, p).set(e.target.value);
+        } catch (x) {
+          return;
+        }
+        save();
+        buildCV();
+        if (/\.title$|\.label$/.test(p)) {
+          const h = e.target.closest(".entry")?.querySelector(".entry-head b");
+          if (h) h.textContent = e.target.value || "Entri baru";
+        }
+      });
+      $("#content").addEventListener(
+        "toggle",
+        (e) => {
+          const id = e.target.dataset && e.target.dataset.sec;
+          if (!id) return;
+          e.target.open ? OPEN.add(id) : OPEN.delete(id);
+        },
+        true,
+      );
+      $("#content").addEventListener("change", (e) => {
+        if (e.target.id === "cvPhoto") {
+          const input = e.target,
+            file = input.files && input.files[0];
+          if (!file) return;
+          const message = $("#photoMsg");
+          message.textContent = "Memproses foto...";
+          message.className = "msg";
+          encodePhoto(file)
+            .then((photo) => {
+              S.photo = photo;
+              save();
+              buildForm();
+              buildCV();
+              $("#photoMsg").textContent =
+                "Foto tersimpan lokal dan sudah tampil di pratinjau CV.";
+              $("#photoMsg").className = "msg ok";
+            })
+            .catch((error) => {
+              message.textContent = error.message || "Gagal memproses foto.";
+              message.className = "msg err";
+              input.value = "";
+            });
+          return;
+        }
+        const id = e.target.dataset.vis;
+        if (!id) return;
+        S.sections.find((s) => s.id === id).visible = e.target.checked;
+        save();
+        buildCV();
+      });
+      $("#content").addEventListener("click", (e) => {
+        const removePhoto = e.target.closest("[data-photo-remove]");
+        if (removePhoto) {
+          S.photo = "";
+          save();
+          buildForm();
+          buildCV();
+          return;
+        }
+        const sb = e.target.closest("[data-sact]");
+        if (sb) {
+          const i = S.sections.findIndex((s) => s.id === sb.dataset.id),
+            j = sb.dataset.sact === "up" ? i - 1 : i + 1;
+          if (j >= 0 && j < S.sections.length)
+            [S.sections[i], S.sections[j]] = [S.sections[j], S.sections[i]];
+          save();
+          buildForm();
+          buildCV();
+          return;
+        }
+        const b = e.target.closest("[data-act]");
+        if (!b) return;
+        const k = b.dataset.sec,
+          i = +b.dataset.i,
+          a = b.dataset.act,
+          arr = S[k],
+          t = S.sections.find((s) => s.id === k).type;
+        if (a === "add")
+          arr.push(
+            t === "skills"
+              ? { label: "", value: "" }
+              : { title: "", sub: "", dates: "", link: "", bullets: "" },
+          );
+        if (a === "del" && confirm("Hapus entri ini?")) arr.splice(i, 1);
+        if (a === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+        if (a === "down" && i < arr.length - 1)
+          [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+        OPEN.add(k);
+        save();
+        buildForm();
+        buildCV();
+        buildFiles();
+      });
+      $("#meta").addEventListener("input", (e) => {
+        const m = e.target.dataset.meta;
+        if (!m) return;
+        cur()[m] = e.target.value;
+        save();
+        buildFiles();
+      });
+      $("#filesCard").addEventListener("click", (e) => {
+        const o = e.target.closest("[data-open]");
+        if (o) {
+          DB.active = o.dataset.open;
+          save();
+          buildAll();
+          return;
+        }
+        const b = e.target.closest("[data-f]");
+        if (!b || b.disabled) return;
+        const a = b.dataset.f;
+        if (a === "new") {
+          const f = mk("File baru", BLANK());
+          DB.files.push(f);
+          DB.active = f.id;
+          save();
+          buildAll();
+          say("File baru dibuat.", "ok");
+        }
+        if (a === "dup") {
+          const c = cur(),
+            f = mk(c.name + " (salinan)", clone(c.data), c.role);
+          f.notes = c.notes;
+          DB.files.push(f);
+          DB.active = f.id;
+          save();
+          buildAll();
+          say("File diduplikasi.", "ok");
+        }
+        if (a === "del") {
+          if (DB.files.length < 2) {
+            say("Minimal harus ada satu file.", "err");
+            return;
+          }
+          if (
+            !confirm(`Hapus file "${cur().name}"? Ini tidak bisa dibatalkan.`)
+          )
+            return;
+          DB.files = DB.files.filter((f) => f.id !== DB.active);
+          DB.active = DB.files[0].id;
+          save();
+          buildAll();
+          say("File dihapus.", "ok");
+        }
+        if (a === "export") {
+          const blob = new Blob([JSON.stringify(DB, null, 2)], {
+            type: "application/json",
+          });
+          const l = document.createElement("a");
+          l.href = URL.createObjectURL(blob);
+          l.download =
+            "cv-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+          l.click();
+          URL.revokeObjectURL(l.href);
+          say("Backup diunduh. Simpan file JSON itu di tempat aman.", "ok");
+        }
+        if (a === "import") $("#importFile").click();
+      });
+      $("#importFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onerror = () => {
+          say("Gagal membaca file backup.", "err");
+          e.target.value = "";
+        };
+        r.onload = () => {
+          try {
+            const d = JSON.parse(r.result);
+            if (!d.files || !Array.isArray(d.files)) throw 0;
+            d.files.forEach((f) => {
+              DB.files.push({
+                ...f,
+                id: uid(),
+                name: f.name + " (restore)",
+                data: migrate(f.data),
+              });
+            });
+            save();
+            buildAll();
+            say(d.files.length + " file ditambahkan dari backup.", "ok");
+          } catch (x) {
+            say(
+              "File backup tidak valid. Pilih file JSON hasil 'Backup semua'.",
+              "err",
+            );
+          }
+          e.target.value = "";
+        };
+        r.readAsText(file);
+      });
+      $("#size").addEventListener("change", (e) => {
+        S.size = e.target.value;
+        save();
+        buildCV();
+      });
+      $("#print").addEventListener("click", () => {
+        const old = document.title;
+        document.title = (cur().name || "CV").replace(/[^\w-]+/g, "_");
+        window.print();
+        document.title = old;
+      });
 
-/* ===== Event script perubahan ===== */
-const msg=(t,ok)=>{const m=$("#scriptMsg");m.textContent=t;m.className="msg "+(ok?"ok":"err")};
-function runScript(commit){
- try{
-  const s=parseScript($("#script").value),st=plan(s);
-  const info=s.target==="new"?`akan membuat file baru "${s.name||("CV "+(s.role||"baru"))}"`:"akan mengubah file yang sedang dibuka";
-  const notes=st.notes!==(cur().notes||"")?"\nCatatan (meta.notes) ikut diperbarui, cek kolom Catatan setelah diterapkan.":"";
-  if(!commit){msg(`Valid. ${s.ops.length} langkah, ${info}.${notes}`,true);return}
-  UNDO.push(JSON.stringify(DB));if(UNDO.length>10)UNDO.shift();
-  if(s.target==="new"){
-   const f=mk(s.name||("CV "+(s.role||"baru")),st.d,s.role||"");f.notes=st.notes;
-   DB.files.push(f);DB.active=f.id;
-  }else{const c=cur();c.data=st.d;c.notes=st.notes}
-  save();buildAll();
-  msg(`Berhasil: ${s.ops.length} langkah diterapkan.${notes} Klik Undo untuk membatalkan.`,true);
- }catch(e){msg(e.message,false)}
-}
-$("#apply").addEventListener("click",()=>runScript(true));
-$("#check").addEventListener("click",()=>runScript(false));
-$("#undo").addEventListener("click",()=>{
- if(!UNDO.length){msg("Tidak ada perubahan yang bisa di-undo.",false);return}
- DB=JSON.parse(UNDO.pop());save();buildAll();msg("Perubahan terakhir dibatalkan.",true);
-});
-async function copyText(t){
- try{await navigator.clipboard.writeText(t);return true}
- catch(e){
-  const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
-  let ok=false;try{ok=document.execCommand("copy")}catch(x){}
-  a.remove();return ok;
- }
-}
-$("#copyPrompt").addEventListener("click",async()=>{
- msg(await copyText(PROMPT+SECTION_GUIDANCE)?"Prompt template disalin. Isi bagian LOWONGAN dan CV SAYA, lalu kirim ke AI.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
-});
-$("#copyPromptCv").addEventListener("click",async()=>{
- const promptData=clone(cur().data);delete promptData.photo;
- const full=PROMPT.replace("<tempel hasil Backup JSON>",()=>JSON.stringify(promptData))+SECTION_GUIDANCE;
- msg(await copyText(full)?"Prompt + data CV file ini disalin. Tinggal tempel JD di bagian LOWONGAN.":"Gagal menyalin. Izinkan akses clipboard di browser.",true);
-});
-window.cvImportNewFile=(name,data)=>{
- if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Hasil impor CV tidak valid.");
- const file=mk(name,migrate(data),data.role||"");
- DB.files.push(file);DB.active=file.id;save();buildAll();
- return file.id;
-};
-buildAll();
-</script>
-<script src="cv-bridge.js"></script>
-</body>
+      /* ===== Event script perubahan ===== */
+      const msg = (t, ok) => {
+        const m = $("#scriptMsg");
+        m.textContent = t;
+        m.className = "msg " + (ok ? "ok" : "err");
+      };
+      function runScript(commit) {
+        try {
+          const s = parseScript($("#script").value),
+            st = plan(s);
+          const info =
+            s.target === "new"
+              ? `akan membuat file baru "${s.name || "CV " + (s.role || "baru")}"`
+              : "akan mengubah file yang sedang dibuka";
+          const notes =
+            st.notes !== (cur().notes || "")
+              ? "\nCatatan (meta.notes) ikut diperbarui, cek kolom Catatan setelah diterapkan."
+              : "";
+          if (!commit) {
+            msg(`Valid. ${s.ops.length} langkah, ${info}.${notes}`, true);
+            return;
+          }
+          UNDO.push(JSON.stringify(DB));
+          if (UNDO.length > 10) UNDO.shift();
+          if (s.target === "new") {
+            const f = mk(
+              s.name || "CV " + (s.role || "baru"),
+              st.d,
+              s.role || "",
+            );
+            f.notes = st.notes;
+            DB.files.push(f);
+            DB.active = f.id;
+          } else {
+            const c = cur();
+            c.data = st.d;
+            c.notes = st.notes;
+          }
+          save();
+          buildAll();
+          msg(
+            `Berhasil: ${s.ops.length} langkah diterapkan.${notes} Klik Undo untuk membatalkan.`,
+            true,
+          );
+        } catch (e) {
+          msg(e.message, false);
+        }
+      }
+      $("#apply").addEventListener("click", () => runScript(true));
+      $("#check").addEventListener("click", () => runScript(false));
+      $("#undo").addEventListener("click", () => {
+        if (!UNDO.length) {
+          msg("Tidak ada perubahan yang bisa di-undo.", false);
+          return;
+        }
+        DB = JSON.parse(UNDO.pop());
+        save();
+        buildAll();
+        msg("Perubahan terakhir dibatalkan.", true);
+      });
+      async function copyText(t) {
+        try {
+          await navigator.clipboard.writeText(t);
+          return true;
+        } catch (e) {
+          const a = document.createElement("textarea");
+          a.value = t;
+          document.body.appendChild(a);
+          a.select();
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (x) {}
+          a.remove();
+          return ok;
+        }
+      }
+      $("#copyPrompt").addEventListener("click", async () => {
+        msg(
+          (await copyText(PROMPT + SECTION_GUIDANCE))
+            ? "Prompt template disalin. Isi bagian LOWONGAN dan CV SAYA, lalu kirim ke AI."
+            : "Gagal menyalin. Izinkan akses clipboard di browser.",
+          true,
+        );
+      });
+      $("#copyPromptCv").addEventListener("click", async () => {
+        const promptData = clone(cur().data);
+        delete promptData.photo;
+        const full =
+          PROMPT.replace("<tempel hasil Backup JSON>", () =>
+            JSON.stringify(promptData),
+          ) + SECTION_GUIDANCE;
+        msg(
+          (await copyText(full))
+            ? "Prompt + data CV file ini disalin. Tinggal tempel JD di bagian LOWONGAN."
+            : "Gagal menyalin. Izinkan akses clipboard di browser.",
+          true,
+        );
+      });
+      window.cvImportNewFile = (name, data) => {
+        if (!data || typeof data !== "object" || Array.isArray(data))
+          throw new Error("Hasil impor CV tidak valid.");
+        const file = mk(name, migrate(data), data.role || "");
+        DB.files.push(file);
+        DB.active = file.id;
+        save();
+        buildAll();
+        return file.id;
+      };
+      buildAll();
+    </script>
+  </body>
 </html>

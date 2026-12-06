@@ -2,7 +2,8 @@ const express = require('express');
 const path = require('path');
 const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
-const { expandRoles, scoreJobs } = require('./ai');
+const { expandRoles, scoreJobsDetailed } = require('./ai');
+const { searchJooble } = require('./jooble');
 const auth = require('./auth');
 
 const PUBLIC = path.join(__dirname, '../../public');
@@ -10,6 +11,38 @@ const PAGES = path.join(__dirname, '../pages');
 const LOCAL_ONLY_API = ['login', 'search', 'apply', 'confirm', 'status', 'stop'];
 const SESSION_COOKIE = '__Host-studio_session';
 const OAUTH_COOKIE = '__Host-oauth_transaction';
+const PREFERENCE_CHOICES = {
+  location: ['any', 'indonesia', 'singapore', 'australia', 'asia-pacific', 'remote-worldwide', 'other'],
+  workArrangement: ['any', 'remote', 'hybrid', 'onsite'],
+  seniority: ['any', 'internship', 'entry', 'associate', 'mid', 'senior', 'lead', 'manager', 'director', 'executive'],
+  employmentType: ['any', 'full-time', 'part-time', 'contract', 'temporary', 'internship']
+};
+
+function parsePreferences(value) {
+  const raw = value === undefined ? {} : value;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { error: 'preferences harus berupa objek preferensi.' };
+  }
+  const supportedKeys = [...Object.keys(PREFERENCE_CHOICES), 'customLocation'];
+  if (Object.keys(raw).some(key => !supportedKeys.includes(key))) {
+    return { error: 'preferences berisi kolom yang tidak didukung.' };
+  }
+  const preferences = { location: 'any', customLocation: '', workArrangement: 'any', seniority: 'any', employmentType: 'any' };
+  for (const [field, choices] of Object.entries(PREFERENCE_CHOICES)) {
+    const preference = raw[field] === undefined ? 'any' : raw[field];
+    if (typeof preference !== 'string' || !choices.includes(preference)) {
+      return { error: `preferences.${field} tidak valid.` };
+    }
+    preferences[field] = preference;
+  }
+  if (raw.customLocation !== undefined) {
+    if (typeof raw.customLocation !== 'string' || raw.customLocation.length > 100) {
+      return { error: 'preferences.customLocation maksimal 100 karakter.' };
+    }
+    preferences.customLocation = raw.customLocation;
+  }
+  return { preferences };
+}
 
 function isPreviewAuthBypassEnabled(mode) {
   return mode === 'cloud' &&
@@ -273,6 +306,64 @@ function createApp({ mode, localRoutes } = {}) {
     res.json(await expandRoles(role, cvText));
   }));
 
+  app.post('/api/jobs/search', safe(mode, async (req, res) => {
+    const body = req.body || {};
+    if (!process.env.JOOBLE_API_KEY) {
+      return res.status(503).json({ error: 'Pencarian belum dikonfigurasi. Tambahkan JOOBLE_API_KEY ke environment.' });
+    }
+    if (typeof body.role !== 'string' || !body.role.trim() || body.role.length > 200) {
+      return res.status(400).json({ error: 'role wajib diisi dan maksimal 200 karakter.' });
+    }
+    const parsedPreferences = parsePreferences(body.preferences);
+    if (parsedPreferences.error) return res.status(400).json({ error: parsedPreferences.error });
+    const preferences = parsedPreferences.preferences;
+    if (preferences.location === 'other' && !preferences.customLocation.trim()) {
+      return res.status(400).json({ error: 'preferences.customLocation wajib diisi untuk lokasi lain.' });
+    }
+    const page = body.page === undefined ? 1 : body.page;
+    if (!Number.isInteger(page) || page < 1 || page > 100) {
+      return res.status(400).json({ error: 'page harus berupa bilangan bulat antara 1 dan 100.' });
+    }
+
+    const terms = [body.role.trim()];
+    const workTerms = { remote: 'remote', hybrid: 'hybrid', onsite: 'on-site' };
+    const seniorityTerms = {
+      internship: 'internship', entry: 'entry level', associate: 'associate',
+      mid: 'mid-level', senior: 'senior', lead: 'lead', manager: 'manager',
+      director: 'director', executive: 'executive'
+    };
+    const employmentTerms = {
+      'full-time': 'full-time', 'part-time': 'part-time', contract: 'contract',
+      temporary: 'temporary', internship: 'internship'
+    };
+    if (preferences.workArrangement !== 'any') terms.push(workTerms[preferences.workArrangement]);
+    if (preferences.seniority !== 'any') terms.push(seniorityTerms[preferences.seniority]);
+    if (preferences.employmentType !== 'any') terms.push(employmentTerms[preferences.employmentType]);
+    if (preferences.location === 'remote-worldwide') terms.push('remote');
+
+    const locationTerms = {
+      indonesia: 'Indonesia', singapore: 'Singapore', australia: 'Australia', 'asia-pacific': 'Asia Pacific'
+    };
+    const location = preferences.location === 'other'
+      ? preferences.customLocation.trim()
+      : locationTerms[preferences.location] || '';
+    try {
+      const results = await searchJooble({
+        apiKey: process.env.JOOBLE_API_KEY,
+        keywords: terms.join(' '),
+        location,
+        page,
+        limit: 10
+      });
+      res.json({ provider: 'Jooble', ...results });
+    } catch (error) {
+      console.error('Jooble search error:', error.message);
+      res.status(502).json({
+        error: mode === 'local' ? error.message : 'Sumber lowongan sementara tidak merespons. Coba lagi nanti.'
+      });
+    }
+  }));
+
   app.post('/api/score', safe(mode, async (req, res) => {
     const body = req.body;
     if (!body || !Array.isArray(body.jobs) || body.jobs.length > 10) {
@@ -284,6 +375,9 @@ function createApp({ mode, localRoutes } = {}) {
     if (typeof body.role !== 'string' || body.role.length > 200) {
       return res.status(400).json({ error: 'role wajib berupa teks maksimal 200 karakter.' });
     }
+    const parsedPreferences = parsePreferences(body.preferences);
+    if (parsedPreferences.error) return res.status(400).json({ error: parsedPreferences.error });
+    const preferences = parsedPreferences.preferences;
     const limits = { id: 200, title: 200, company: 200, desc: 5000 };
     const jobs = [];
     for (const job of body.jobs) {
@@ -297,7 +391,7 @@ function createApp({ mode, localRoutes } = {}) {
       }
       jobs.push({ id: job.id, title: job.title, company: job.company, desc: job.desc });
     }
-    res.json({ jobs: await scoreJobs(jobs, body.cvText, body.role) });
+    res.json(await scoreJobsDetailed(jobs, body.cvText, body.role, preferences));
   }));
 
   if (mode === 'local') localRoutes.registerRoutes(app);

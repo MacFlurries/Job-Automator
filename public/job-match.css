@@ -9,8 +9,12 @@
 .job-shell form>label,.job-grid label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 .job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
 .job-grid label:first-child{grid-column:1/-1}
-.job-shell input,.job-shell textarea{width:100%;font:inherit;font-size:14px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.job-shell input,.job-shell textarea,.job-shell select{width:100%;font:inherit;font-size:14px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 .job-shell textarea{resize:vertical;min-height:90px;line-height:1.45}
+.preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.preference-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.preference-field label{font-size:13px;font-weight:600}
+.preference-field[hidden]{display:none}
 .form-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
 .form-actions button{font:inherit;font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 .form-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -24,6 +28,16 @@
 .score-label{font-size:12px;color:var(--mute)}
 .score-result strong{font-size:28px;color:var(--accent)}
 .score-result p{margin:0;font-size:14px}
+.search-results{display:flex;flex-direction:column;margin-top:12px}
+.job-result{padding:14px 0;border-top:1px solid var(--line)}
+.job-result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.job-result h3{margin:0;font-size:16px}
+.job-result h3 a{color:var(--ink);text-decoration:none}
+.job-result h3 a:hover{color:var(--accent);text-decoration:underline}
+.job-result-meta,.job-result-source{font-size:12px;color:var(--mute);margin:5px 0}
+.job-result-description{font-size:13px;line-height:1.45;margin:8px 0}
+.job-result-score{flex:none;padding:6px 9px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:700}
+.job-result-reason{font-size:12px;color:var(--mute);margin:6px 0 0}
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .profile-item{display:flex;flex-direction:column;gap:5px;min-width:0}
 .profile-item label{font-size:13px;font-weight:600}
@@ -32,4 +46,4 @@
 .profile-item button{flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 .profile-item button:hover{border-color:var(--accent);color:var(--accent)}
 .disclaimer{font-size:12px;color:var(--mute);margin:0;text-align:center}
-@media(max-width:600px){.job-shell{padding:14px}.job-heading{align-items:flex-start;flex-direction:column}.job-grid,.profile-grid{grid-template-columns:1fr}.job-grid label:first-child{grid-column:auto}.score-result{align-items:flex-start;flex-direction:column}.score-result>div{align-items:flex-start}}
+@media(max-width:600px){.job-shell{padding:14px}.job-heading{align-items:flex-start;flex-direction:column}.job-grid,.profile-grid,.preference-grid{grid-template-columns:1fr}.job-grid label:first-child{grid-column:auto}.score-result{align-items:flex-start;flex-direction:column}.score-result>div{align-items:flex-start}}

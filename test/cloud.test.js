@@ -140,7 +140,13 @@ test('score endpoint validates and scores stateless jobs, and rejects invalid Or
     body: JSON.stringify({
       jobs: [{ id: 'one', title: 'Data Engineer', company: 'Example', desc: 'Build data pipelines' }],
       cvText: 'Build data pipelines with SQL',
-      role: 'Data Engineer'
+      role: 'Data Engineer',
+      preferences: {
+        location: 'indonesia',
+        workArrangement: 'remote',
+        seniority: 'entry',
+        employmentType: 'full-time'
+      }
     })
   });
   assert.equal(response.status, 200);
@@ -148,6 +154,19 @@ test('score endpoint validates and scores stateless jobs, and rejects invalid Or
   assert.equal(result.jobs.length, 1);
   assert.equal(result.jobs[0].id, 'one');
   assert.equal(typeof result.jobs[0].score, 'number');
+  assert.ok(['ai', 'local', 'mixed'].includes(result.mode));
+
+  const invalidPreference = await request('/api/score', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      jobs: [{ id: 'one', title: 'Data Engineer', company: 'Example', desc: 'Build data pipelines' }],
+      cvText: 'Build data pipelines with SQL',
+      role: 'Data Engineer',
+      preferences: { seniority: 'unlimited' }
+    })
+  });
+  assert.equal(invalidPreference.status, 400);
 
   const oversized = await request('/api/score', {
     method: 'POST',
@@ -186,4 +205,68 @@ test('cloud entrypoint does not load local automation modules', () => {
     );
   }
   assert.equal(Object.keys(require.cache).some(file => file.includes(`${pathSeparator}playwright${pathSeparator}`)), false);
+});
+
+test('Jooble search endpoint requires its key and returns normalized listings', async t => {
+  const previousKey = process.env.JOOBLE_API_KEY;
+  const originalFetch = global.fetch;
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.JOOBLE_API_KEY;
+    else process.env.JOOBLE_API_KEY = previousKey;
+    global.fetch = originalFetch;
+  });
+
+  const cookie = '__Host-studio_session=' + auth.createSessionCookie();
+  const headers = {
+    cookie,
+    origin,
+    'x-requested-with': 'XMLHttpRequest',
+    'content-type': 'application/json'
+  };
+  delete process.env.JOOBLE_API_KEY;
+  const missingKey = await request('/api/jobs/search', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ role: 'Data Engineer', preferences: { location: 'indonesia' }, page: 1 })
+  });
+  assert.equal(missingKey.status, 503);
+
+  process.env.JOOBLE_API_KEY = 'test-jooble-key';
+  const joobleUrl = 'https://jooble.org/api/test-jooble-key';
+  global.fetch = async (url, options) => {
+    if (String(url) === joobleUrl) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          totalCount: 1,
+          jobs: [{
+            id: 'one',
+            title: 'Data Engineer',
+            company: 'Example',
+            location: 'Jakarta',
+            snippet: 'Build data pipelines',
+            link: 'https://jobs.example/apply',
+            source: 'Example Jobs'
+          }]
+        })
+      };
+    }
+    return originalFetch(url, options);
+  };
+
+  const response = await request('/api/jobs/search', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      role: 'Data Engineer',
+      preferences: { location: 'indonesia', workArrangement: 'remote' },
+      page: 1
+    })
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.provider, 'Jooble');
+  assert.equal(result.jobs.length, 1);
+  assert.equal(result.jobs[0].url, 'https://jobs.example/apply');
 });

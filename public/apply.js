@@ -11,8 +11,8 @@
   $('#app').hidden = false;
   $('#goCV2').onclick = () => { location.href = '/cv'; };
   $('#clearLocal').onclick = () => {
-    if (!confirm('Hapus snapshot CV, profil, dan filter yang tersimpan di browser ini?')) return;
-    ['ea-cv-snapshot', 'ea-profile-v1', 'ea-filters'].forEach(key => localStorage.removeItem(key));
+    if (!confirm('Hapus snapshot CV, profil, filter, dan preferensi lowongan yang tersimpan di browser ini?')) return;
+    ['ea-cv-snapshot', 'ea-profile-v1', 'ea-filters', 'job-match-preferences-v1'].forEach(key => localStorage.removeItem(key));
     location.reload();
   };
   $('#cvName').textContent = (CV.fileName || 'CV') + (CV.role ? ' (' + CV.role + ')' : '');

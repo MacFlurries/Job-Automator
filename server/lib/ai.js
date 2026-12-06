@@ -102,9 +102,12 @@ function localScore(job, cvText) {
   return { score: top.length ? Math.round(100 * hit.length / top.length) : 0, reason: hit.length ? 'Kata yang cocok: ' + hit.slice(0, 5).join(', ') : 'Sedikit kata yang cocok dengan CV' };
 }
 
-async function scoreJobs(jobs, cvText, role) {
+async function scoreJobsDetailed(jobs, cvText, role, preferences = {}) {
+  let usedAI = false;
+  let usedLocal = false;
   if (!hasAI()) {
     jobs.forEach(j => Object.assign(j, localScore(j, cvText)));
+    usedLocal = true;
   } else {
     const deadline = Date.now() + 5000;
     const retryBudget = { remaining: 1 };
@@ -112,24 +115,35 @@ async function scoreJobs(jobs, cvText, role) {
       const batch = jobs.slice(i, i + 5);
       if (Date.now() >= deadline) {
         batch.forEach(b => Object.assign(b, localScore(b, cvText)));
+        usedLocal = true;
         continue;
       }
       try {
         const j = await groq(
 `Target role: "${role}".
+Candidate preferences (consider these as fit preferences, not proof of qualifications):
+${JSON.stringify(preferences)}
 CV:
 ${cvText}
 
-Score each job 0-100 for how well it fits this CV. Judge by the real duties and requirements in the description, NOT by the job title.
+Score each job 0-100 for how well it fits this CV and the stated preferences. Judge by the real duties and requirements in the description, NOT by the job title. Do not infer location, work arrangement, level, or employment type when the description does not state them.
 Return ONLY JSON: {"scores":[{"id":"...","score":0,"reason":"max 20 simple Indonesian words"}]}
 Jobs:
 ${JSON.stringify(batch.map(b => ({ id: b.id, title: b.title, company: b.company, desc: b.desc.slice(0, 1200) })))}`,
           { maxAttempts: 2, maxRetryWait: 5000, deadline, retryBudget }
         );
         j.scores.forEach(s => { const x = batch.find(b => b.id === s.id); if (x) { x.score = s.score; x.reason = s.reason; } });
-      } catch (e) { batch.forEach(b => Object.assign(b, localScore(b, cvText))); }
+        usedAI = true;
+      } catch (e) {
+        batch.forEach(b => Object.assign(b, localScore(b, cvText)));
+        usedLocal = true;
+      }
     }
   }
-  return jobs.sort((a, b) => (b.score || 0) - (a.score || 0));
+  const mode = usedAI ? (usedLocal ? 'mixed' : 'ai') : 'local';
+  return { jobs: jobs.sort((a, b) => (b.score || 0) - (a.score || 0)), mode };
 }
-module.exports = { expandRoles, scoreJobs, hasAI };
+async function scoreJobs(jobs, cvText, role, preferences = {}) {
+  return (await scoreJobsDetailed(jobs, cvText, role, preferences)).jobs;
+}
+module.exports = { expandRoles, scoreJobs, scoreJobsDetailed, hasAI };

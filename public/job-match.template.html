@@ -12,20 +12,90 @@
  <header class="job-heading">
   <div>
    <h1>Cocokkan lowongan</h1>
-   <p class="hint">Tempel detail lowongan untuk melihat kecocokannya dengan CV. Data LinkedIn tidak diambil otomatis.</p>
+    <p class="hint">Cari lowongan dari berbagai situs, lihat tautan sumber, lalu cocokkan dengan CV.</p>
   </div>
   <a class="button-link" href="/cv">Buka CV Builder</a>
  </header>
 
  <section class="card">
-  <h2>Nilai kecocokan</h2>
-  <p class="hint">Gunakan detail lowongan yang kamu buka sendiri. Saat menilai, teks CV dan deskripsi lowongan dikirim ke layanan skor; profil formulir tidak ikut dikirim.</p>
+  <h2>1. Preferensi pekerjaan</h2>
+  <p class="hint">Pilih kriteria yang kamu cari. Preferensi tersimpan di browser ini, disertakan dalam penilaian AI, dan dimasukkan ke prompt manual.</p>
+  <p id="preferencesStatus" class="msg" role="status" aria-live="polite"></p>
+  <div id="preferenceForm" class="preference-grid">
+   <div class="preference-field">
+    <label for="preferenceLocation">Lokasi</label>
+    <select id="preferenceLocation" data-preference="location">
+     <option value="any">Bebas lokasi</option>
+     <option value="indonesia">Indonesia</option>
+     <option value="singapore">Singapura</option>
+     <option value="australia">Australia</option>
+     <option value="asia-pacific">Asia Pasifik</option>
+     <option value="remote-worldwide">Remote / seluruh dunia</option>
+     <option value="other">Lokasi lain</option>
+    </select>
+   </div>
+   <div class="preference-field" id="customLocationField" hidden>
+    <label for="preferenceCustomLocation">Lokasi lain</label>
+    <input id="preferenceCustomLocation" data-preference="customLocation" maxlength="100" placeholder="Kota atau negara">
+   </div>
+   <div class="preference-field">
+    <label for="preferenceWork">Pengaturan kerja</label>
+    <select id="preferenceWork" data-preference="workArrangement">
+     <option value="any">Bebas</option>
+     <option value="remote">Remote</option>
+     <option value="hybrid">Hybrid</option>
+     <option value="onsite">On-site</option>
+    </select>
+   </div>
+   <div class="preference-field">
+    <label for="preferenceSeniority">Level pekerjaan</label>
+    <select id="preferenceSeniority" data-preference="seniority">
+     <option value="any">Bebas level</option>
+     <option value="internship">Magang</option>
+     <option value="entry">Entry level</option>
+     <option value="associate">Associate</option>
+     <option value="mid">Mid-level</option>
+     <option value="senior">Senior</option>
+     <option value="lead">Lead</option>
+     <option value="manager">Manager</option>
+     <option value="director">Director</option>
+     <option value="executive">Executive</option>
+    </select>
+   </div>
+   <div class="preference-field">
+    <label for="preferenceEmployment">Jenis pekerjaan</label>
+    <select id="preferenceEmployment" data-preference="employmentType">
+     <option value="any">Bebas</option>
+     <option value="full-time">Full-time</option>
+     <option value="part-time">Part-time</option>
+     <option value="contract">Kontrak</option>
+     <option value="temporary">Sementara</option>
+     <option value="internship">Magang</option>
+    </select>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>2. Cari lowongan</h2>
+  <p class="hint">Pencarian memakai Jooble, yang mengindeks lowongan dari berbagai situs. Tautan dan situs sumber ditampilkan agar kamu bisa membuka lamaran di situs asal.</p>
+  <label for="role">Role atau kata kunci pekerjaan</label>
+  <input id="role" maxlength="200" autocomplete="off" placeholder="Mis. Data Analyst">
+  <div class="form-actions">
+   <button class="primary" id="searchJobs" type="button">Cari lowongan</button>
+   <button id="previousJobs" type="button" disabled>Sebelumnya</button>
+   <button id="nextJobs" type="button" disabled>Berikutnya</button>
+   <span id="searchStatus" class="msg" role="status" aria-live="polite"></span>
+  </div>
+  <div id="searchResults" class="search-results"></div>
+ </section>
+
+ <section class="card">
+  <h2>3. Cocokkan lowongan manual</h2>
+  <p class="hint">Tempel detail dari situs lowongan lain. Jika API AI tersedia, teks CV dan deskripsi dikirim ke layanan AI; tanpa API, skor berupa estimasi kata kunci lokal. Profil formulir tidak ikut dikirim.</p>
   <p id="cvStatus" class="notice" role="status"></p>
   <form id="scoreForm">
    <div class="job-grid">
-    <label>Role target
-     <input id="role" maxlength="200" autocomplete="off" placeholder="Opsional, mis. Data Analyst">
-    </label>
     <label>Judul lowongan
      <input id="title" maxlength="200" required autocomplete="off" placeholder="Mis. Data Analyst">
     </label>
@@ -37,8 +107,10 @@
    <textarea id="description" rows="9" maxlength="5000" required placeholder="Tempel deskripsi lowongan di sini (maksimal 5.000 karakter)."></textarea>
    <div class="form-actions">
     <button class="primary" id="scoreButton" type="submit">Nilai kecocokan</button>
+    <button id="copyMatchPrompt" type="button">Salin prompt untuk AI lain</button>
     <span id="scoreStatus" class="msg" role="status" aria-live="polite"></span>
    </div>
+   <p class="hint">Prompt manual menyertakan teks CV dan deskripsi lowongan. Periksa isinya sebelum menempelkannya ke layanan AI pilihanmu.</p>
   </form>
   <div id="scoreResult" class="score-result" hidden aria-live="polite">
    <div><span class="score-label">Skor kecocokan</span><strong id="scoreValue"></strong></div>
@@ -47,7 +119,7 @@
  </section>
 
  <section class="card">
-  <h2>Data untuk formulir lamaran</h2>
+  <h2>4. Data untuk formulir lamaran</h2>
   <p class="hint">Data ini tersimpan hanya di browser ini. Periksa dan lengkapi sendiri; nilai yang tidak ada di CV tidak akan ditebak. Salin tiap nilai lalu tempel secara manual di LinkedIn.</p>
   <div id="profileFields" class="profile-grid"></div>
   <label for="qa">Jawaban khusus / catatan</label>

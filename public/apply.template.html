@@ -74,9 +74,10 @@
    <p class="hint" id="ea_search_progress" role="status" hidden></p>
    <div id="ea_jobs"><p class="hint">Belum ada hasil.</p></div>
    <div class="two">
-    <div><label for="ea_mode">Cara kirim</label><select id="ea_mode" style="width:100%"><option value="review">Review dulu (aman)</option><option value="auto">Kirim otomatis</option></select></div>
+    <div><label for="ea_mode">Cara kirim</label><select id="ea_mode" style="width:100%" aria-describedby="ea_mode_hint"><option value="review">Review dulu (aman)</option><option value="auto">Kirim otomatis</option></select></div>
     <div><label for="ea_max">Maksimal per sesi (maks 25)</label><input id="ea_max" type="number" min="1" max="25" value="5"></div>
    </div>
+   <p class="hint" id="ea_mode_hint" style="margin-top:8px"><b>Disarankan: "Review dulu".</b> Kamu memeriksa tiap form sebelum dikirim. "Kirim otomatis" mengirim tanpa pemeriksaan per lowongan; pakai hanya bila data form dan bank jawaban sudah kamu verifikasi. Jika LinkedIn meminta verifikasi atau CAPTCHA, selesaikan sendiri di jendela Chromium.</p>
    <button class="primary" id="ea_apply" style="width:100%;margin-top:12px">Mulai Easy Apply</button>
    <p class="inline-error" id="ea_apply_error" role="alert" hidden></p>
    <p class="hint" style="margin-top:8px">CV dari CV Builder otomatis dijadikan PDF dan di-upload. Proses berjalan di jendela Chromium terpisah; status tampil di panel bawah.</p>
@@ -85,7 +86,7 @@
 
   <section class="card" id="status">
    <div class="bar" style="justify-content:space-between"><h2 style="margin:0">Status</h2><span class="badge" id="badge">Siap</span></div>
-   <p class="hint" id="ea_status" style="margin:6px 0 0"></p>
+   <p class="hint" id="ea_status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
    <div id="waitBox" hidden></div>
    <pre id="ea_log"></pre>
   </section>

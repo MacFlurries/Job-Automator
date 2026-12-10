@@ -70,6 +70,10 @@ test('cloud pages and APIs require a valid session; local-only routes remain una
   assert.equal(insecure.status, 308);
   assert.match(insecure.headers.get('strict-transport-security'), /max-age=/);
 
+  const root = await request('/', { redirect: 'manual' });
+  assert.equal(root.status, 302);
+  assert.equal(root.headers.get('location'), '/login?returnTo=%2F');
+
   const page = await request('/cv', { redirect: 'manual' });
   assert.equal(page.status, 302);
   assert.match(page.headers.get('location'), /^\/login\?returnTo=/);

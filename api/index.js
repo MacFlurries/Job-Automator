@@ -1,1 +1,3 @@
-module.exports = require('../server/cloud');
+const app = require('../server/cloud');
+
+module.exports = app;

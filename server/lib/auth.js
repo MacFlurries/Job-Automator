@@ -1,9 +1,14 @@
 const crypto = require('node:crypto');
-const { createRemoteJWKSet, jwtVerify } = require('jose');
 
 const SESSION_SECONDS = 8 * 60 * 60;
 const OAUTH_SECONDS = 10 * 60;
-const GOOGLE_JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
+let googleJwks;
+let joseImport;
+
+function getJose() {
+  if (!joseImport) joseImport = import('jose');
+  return joseImport;
+}
 
 function deriveKey(secret = process.env.SESSION_SECRET) {
   if (typeof secret !== 'string' || secret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
@@ -68,8 +73,13 @@ function safeEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-async function authenticateGoogleIdToken(token, { clientId, nonce, allowlist = allowedEmails(), jwks = GOOGLE_JWKS } = {}) {
+async function authenticateGoogleIdToken(token, { clientId, nonce, allowlist = allowedEmails(), jwks } = {}) {
   if (!clientId || !nonce || typeof token !== 'string') throw new Error('Invalid identity token.');
+  const { createRemoteJWKSet, jwtVerify } = await getJose();
+  if (!jwks) {
+    if (!googleJwks) googleJwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
+    jwks = googleJwks;
+  }
   const { payload } = await jwtVerify(token, jwks, {
     algorithms: ['RS256'],
     issuer: ['https://accounts.google.com', 'accounts.google.com'],

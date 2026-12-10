@@ -1,7 +1,6 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { before, test } = require('node:test');
-const { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } = require('jose');
 const { cspFor } = require('../server/lib/app');
 const {
   authenticateGoogleIdToken,
@@ -13,17 +12,19 @@ const clientId = 'local-test-client';
 const nonce = 'local-test-nonce';
 const allowlist = ['priyanzarahmat@gmail.com', 'vladdifkandr13@gmail.com'];
 const secret = 'test-session-secret-with-at-least-32-chars';
+let jose;
 let privateKey;
 let jwks;
 
 before(async () => {
-  const pair = await generateKeyPair('RS256');
+  jose = await import('jose');
+  const pair = await jose.generateKeyPair('RS256');
   privateKey = pair.privateKey;
-  const publicJwk = await exportJWK(pair.publicKey);
+  const publicJwk = await jose.exportJWK(pair.publicKey);
   publicJwk.kid = 'local-test-key';
   publicJwk.alg = 'RS256';
   publicJwk.use = 'sig';
-  jwks = createLocalJWKSet({ keys: [publicJwk] });
+  jwks = jose.createLocalJWKSet({ keys: [publicJwk] });
 });
 
 async function token(overrides = {}) {
@@ -37,7 +38,7 @@ async function token(overrides = {}) {
     nonce,
     ...overrides
   };
-  return new SignJWT({
+  return new jose.SignJWT({
     email: claims.email,
     email_verified: claims.email_verified,
     nonce: claims.nonce

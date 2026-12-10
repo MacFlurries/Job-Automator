@@ -299,6 +299,15 @@
         gap: 12px;
         margin-top: 14px;
       }
+      .search-block {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .search-block h3 {
+        font-size: 15px;
+        margin: 0 0 4px;
+      }
       .search-results:empty {
         display: none;
       }
@@ -401,7 +410,7 @@
       </header>
 
       <section class="card">
-        <h2>1. Preferensi pekerjaan</h2>
+        <h2>1. Preferensi dan cari lowongan</h2>
         <p class="hint">
           Pilih kriteria yang kamu cari. Preferensi tersimpan di browser ini,
           disertakan dalam penilaian AI, dan dimasukkan ke prompt manual.
@@ -480,36 +489,36 @@
             </div>
           </details>
         </div>
-      </section>
 
-      <section class="card">
-        <h2>2. Cari lowongan</h2>
-        <p class="hint">
-          Pencarian memakai Jooble, yang mengindeks lowongan dari berbagai
-          situs. Tautan dan situs sumber ditampilkan agar kamu bisa membuka
-          lamaran di situs asal.
-        </p>
-        <label for="role">Role atau kata kunci pekerjaan</label>
-        <input
-          id="role"
-          maxlength="200"
-          autocomplete="off"
-          placeholder="Mis. Data Analyst"
-        />
-        <div class="form-actions">
-          <button class="primary" id="searchJobs" type="button">
-            Cari lowongan
-          </button>
-          <button id="previousJobs" type="button" disabled>Sebelumnya</button>
-          <button id="nextJobs" type="button" disabled>Berikutnya</button>
-          <span
-            id="searchStatus"
-            class="msg"
-            role="status"
-            aria-live="polite"
-          ></span>
+        <div class="search-block">
+          <h3>Cari lowongan</h3>
+          <p class="hint">
+            Pencarian memakai Jooble, yang mengindeks lowongan dari berbagai
+            situs. Tautan dan situs sumber ditampilkan agar kamu bisa membuka
+            lamaran di situs asal.
+          </p>
+          <label for="role">Role atau kata kunci pekerjaan</label>
+          <input
+            id="role"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Mis. Data Analyst"
+          />
+          <div class="form-actions">
+            <button class="primary" id="searchJobs" type="button">
+              Cari lowongan
+            </button>
+            <button id="previousJobs" type="button" disabled>Sebelumnya</button>
+            <button id="nextJobs" type="button" disabled>Berikutnya</button>
+            <span
+              id="searchStatus"
+              class="msg"
+              role="status"
+              aria-live="polite"
+            ></span>
+          </div>
+          <div id="searchResults" class="search-results"></div>
         </div>
-        <div id="searchResults" class="search-results"></div>
       </section>
 
       <section class="card">
@@ -583,7 +592,7 @@
 
       <section class="card">
         <details class="sec">
-          <summary>4. Data untuk formulir lamaran</summary>
+          <summary>Opsi lanjutan (opsional): data formulir lamaran</summary>
           <p class="hint">
             Data ini tersimpan hanya di browser ini. Periksa dan lengkapi
             sendiri; nilai yang tidak ada di CV tidak akan ditebak. Salin tiap

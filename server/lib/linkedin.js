@@ -4,6 +4,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
 const { state, log, waitUser } = require("./state");
+const { SECURITY_CHALLENGE, isSecurityChallenge } = require("./linkedin-guard");
 
 const PROFILE_DIR = path.join(__dirname, "../../data/browser-profile");
 const DONE_FILE = path.join(__dirname, "../../data/applied.json");
@@ -55,19 +56,21 @@ async function human(info) {
   return a;
 }
 async function guard(p) {
-  const blocked =
-    /checkpoint|authwall|login/.test(p.url()) ||
-    (await p
-      .getByText(
-        /security verification|let's do a quick security check|captcha/i,
-      )
-      .first()
-      .isVisible()
-      .catch(() => false));
-  if (blocked)
+  const challenge = p.getByText(SECURITY_CHALLENGE).first();
+  const challengeVisible = await challenge.isVisible().catch(() => false);
+  const challengeText = challengeVisible ? await challenge.textContent().catch(() => "") : "";
+  if (isSecurityChallenge(p.url(), challengeText || "")) {
+    state.stop = true;
+    const message = "Proses dihentikan: LinkedIn menampilkan verifikasi keamanan/anti-bot. Ikuti instruksi situs secara manual; otomasi tidak dilanjutkan.";
+    log(message);
+    const error = new Error(message);
+    error.code = "LINKEDIN_SECURITY_CHALLENGE";
+    throw error;
+  }
+  if (/authwall|login/.test(p.url()))
     await human({
       type: "manual",
-      text: "LinkedIn minta login/verifikasi. Selesaikan sendiri di jendela browser, lalu klik Lanjut.",
+      text: "LinkedIn meminta login. Login sendiri di jendela browser, lalu klik Lanjut.",
     });
 }
 
@@ -458,7 +461,7 @@ async function search({ titles, location, posted: postedIn, limit, easyOnly, fil
           break;
         }
       } catch (e) {
-        if (e.message === "Dihentikan") throw e;
+        if (state.stop || e.message === "Dihentikan") throw e;
         T.errors++;
         log(`${tag} ERROR: ${e.message}`);
       }
@@ -771,8 +774,14 @@ async function applyMany({ jobs, profile, mode, pdf, max }) {
       try {
         res = await applyOne(p, j, profile, pdf, mode);
       } catch (e) {
+        if (state.stop || e.message === "Dihentikan" || e.code === "LINKEDIN_SECURITY_CHALLENGE") {
+          res = e.message;
+          const s = state.jobs.find((x) => x.id === j.id);
+          if (s) s.result = res;
+          log(res);
+          break;
+        }
         res = "Gagal: " + e.message;
-        if (e.message === "Dihentikan") break;
       }
       log("Hasil: " + res);
       const s = state.jobs.find((x) => x.id === j.id);

@@ -1,4 +1,4 @@
-.topnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px clamp(16px,3vw,32px);background:#fff;border-bottom:1px solid var(--line)}
+.topnav{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px clamp(16px,3vw,32px);background:#fff;border-bottom:1px solid var(--line)}
 .topnav a{padding:8px 14px;border-radius:9px;border:1px solid transparent;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;transition:background .15s,border-color .15s,color .15s}
 .topnav a:hover{background:var(--soft);border-color:var(--line);color:var(--ink)}
 .topnav a.on{background:var(--soft);border-color:transparent;color:var(--accent)}

@@ -2,9 +2,42 @@ const crypto = require('node:crypto');
 
 const API_ROOT = 'https://jooble.org/api/';
 
+const HTML_ENTITIES = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  hellip: '…',
+  ldquo: '“',
+  lsquo: '‘',
+  lt: '<',
+  mdash: '—',
+  nbsp: ' ',
+  ndash: '–',
+  quot: '"',
+  rdquo: '”',
+  rsquo: '’'
+};
+
+function decodeHtmlEntities(value) {
+  return value.replace(/&(#(?:x[\da-f]+|\d+)|[a-z][a-z0-9]+);/gi, (entity, name) => {
+    if (name[0] !== '#') return HTML_ENTITIES[name.toLowerCase()] || entity;
+    const hexadecimal = name[1].toLowerCase() === 'x';
+    const codePoint = Number.parseInt(name.slice(hexadecimal ? 2 : 1), hexadecimal ? 16 : 10);
+    if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff ||
+      (codePoint >= 0xd800 && codePoint <= 0xdfff)) return entity;
+    return String.fromCodePoint(codePoint);
+  });
+}
+
 function text(value, maxLength) {
   if (typeof value !== 'string') return '';
-  return value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+  return decodeHtmlEntities(value)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/([a-z]{4,})([A-Z][a-z]{4,})/g, '$1 $2')
+    .replace(/([:;])(?=[A-Za-z])/g, '$1 ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
 }
 
 function jobUrl(value) {

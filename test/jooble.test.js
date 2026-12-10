@@ -57,6 +57,28 @@ test('searchJooble sends a paginated query and normalizes safe listing links', a
   assert.equal(result.jobs[0].source, 'Example Jobs');
 });
 
+test('searchJooble decodes HTML entities and repairs joined description text', async t => {
+  const oldFetch = global.fetch;
+  t.after(() => { global.fetch = oldFetch; });
+  global.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      jobs: [{
+        title: 'Data Engineer',
+        link: 'https://jobs.example/apply',
+        snippet: '&nbsp;Data Engineer OpportunityMindex is hiring;Requirements:Candidates need SQL &amp; Python&nbsp;'
+      }]
+    })
+  });
+
+  const result = await searchJooble({ apiKey: 'test-key', keywords: 'Data Engineer', location: '' });
+  assert.equal(
+    result.jobs[0].desc,
+    'Data Engineer Opportunity Mindex is hiring; Requirements: Candidates need SQL & Python'
+  );
+});
+
 test('searchJooble requires an API key', async () => {
   await assert.rejects(() => searchJooble({
     apiKey: '',
